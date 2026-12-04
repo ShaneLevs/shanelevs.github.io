@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>页面不存在</title>
+    <meta name="robots" content="noindex" />
+    <script>
+      // GitHub Pages 的项目站路径区分大小写：/agentdeck/** 会在边缘节点直接 404。
+      // 这里用这个用户站的 404 兜底，把仓库名大小写写错的链接改写到 /AgentDeck/**。
+      ;(function () {
+        var match = /^\/agentdeck(?=\/|$)/i.exec(location.pathname)
+        if (!match) return
+        var rest = location.pathname.slice(match[0].length)
+        var target = '/AgentDeck' + (rest || '/') + location.search + location.hash
+        if (target !== location.pathname + location.search + location.hash) {
+          location.replace(target)
+        }
+      })()
+    </script>
+    <style>
+      :root { color-scheme: light dark; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        font: 15px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+          'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+        color: #1f2329;
+        background: #f7f8fa;
+      }
+      main { max-width: 32rem; text-align: center; }
+      h1 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
+      p { margin: 0 0 16px; opacity: 0.75; }
+      a { color: #2f6bff; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      @media (prefers-color-scheme: dark) {
+        body { color: #e8eaed; background: #14181f; }
+        a { color: #6f9bff; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>页面不存在</h1>
+      <p>这个地址没有对应的页面。</p>
+      <p><a href="/AgentDeck/">前往 AgentDeck 产品站</a></p>
+    </main>
+  </body>
+</html>
