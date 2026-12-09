@@ -1,8 +1,10 @@
 # shanelevs.github.io
 
-账号根站，只做两件事：
+账号根站主页，只放两件事：
 
-- `index.html`：根地址跳到 [AgentDeck 产品站](https://shanelevs.github.io/AgentDeck/)。
-- `404.html`：GitHub Pages 的项目站路径区分大小写，`/agentdeck/**` 会在边缘节点直接 404，到不了 `AgentDeck` 仓库自己的 404 页。这里用账号级自定义 404 把仓库名大小写写错的链接改写到 `/AgentDeck/**`；其他未命中的地址显示「页面不存在」。
+- `index.html`：个人主页。置顶两个有独立产品站的项目（[AgentDeck](https://shanelevs.github.io/AgentDeck/)、[GoodJob](https://shanelevs.github.io/GoodJob/)），下面列其余公开仓库。纯静态单文件，无构建。
+- `404.html`：GitHub Pages 的项目站路径区分大小写，`/agentdeck/**`、`/goodjob/**` 会在边缘节点直接 404，到不了各自项目站的 404 页。这里用账号级自定义 404 把仓库名大小写写错的链接改写到正确大小写（`/AgentDeck/**`、`/GoodJob/**`）；其他未命中的地址显示「页面不存在」并回到主页。新增项目站时，在 `404.html` 的 `routes` 数组里加一行即可。
 
-不要在这里放 AgentDeck 的站点内容，那部分由 `ShaneLevs/AgentDeck` 的 `website/` 构建后部署到 `/AgentDeck/`。
+不要在这里放产品站内容，那部分由各产品仓库构建后部署到 `/<仓库名>/`。
+
+**注意：`404.html` 不能删、不能漏。** 删掉它，所有写错大小写的 `/agentdeck/**`、`/goodjob/**` 链接都会直接 404。

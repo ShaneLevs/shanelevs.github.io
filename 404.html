@@ -6,15 +6,26 @@
     <title>页面不存在</title>
     <meta name="robots" content="noindex" />
     <script>
-      // GitHub Pages 的项目站路径区分大小写：/agentdeck/** 会在边缘节点直接 404。
-      // 这里用这个用户站的 404 兜底，把仓库名大小写写错的链接改写到 /AgentDeck/**。
+      // GitHub Pages 的项目站路径区分大小写：/agentdeck/**、/goodjob/** 会在边缘节点直接 404，
+      // 到不了各自项目站的 404 页。这里用账号根站的 404 兜底：
+      // 把仓库名大小写写错的链接改写到正确大小写（/AgentDeck/**、/GoodJob/**）。
+      // 新增项目站时，在下面数组里加一行 [小写名, 正确大小写名] 即可。
       ;(function () {
-        var match = /^\/agentdeck(?=\/|$)/i.exec(location.pathname)
-        if (!match) return
-        var rest = location.pathname.slice(match[0].length)
-        var target = '/AgentDeck' + (rest || '/') + location.search + location.hash
-        if (target !== location.pathname + location.search + location.hash) {
-          location.replace(target)
+        var routes = [
+          ['agentdeck', 'AgentDeck'],
+          ['goodjob', 'GoodJob'],
+        ]
+        for (var i = 0; i < routes.length; i++) {
+          var lower = routes[i][0]
+          var canonical = routes[i][1]
+          var match = new RegExp('^/' + lower + '(?=/|$)', 'i').exec(location.pathname)
+          if (!match) continue
+          var rest = location.pathname.slice(match[0].length)
+          var target = '/' + canonical + (rest || '/') + location.search + location.hash
+          if (target !== location.pathname + location.search + location.hash) {
+            location.replace(target)
+          }
+          return
         }
       })()
     </script>
@@ -46,7 +57,10 @@
     <main>
       <h1>页面不存在</h1>
       <p>这个地址没有对应的页面。</p>
-      <p><a href="/AgentDeck/">前往 AgentDeck 产品站</a></p>
+      <p>
+        <a href="/">回到主页</a> · <a href="/AgentDeck/">AgentDeck 产品站</a> ·
+        <a href="/GoodJob/">GoodJob 产品站</a>
+      </p>
     </main>
   </body>
 </html>
