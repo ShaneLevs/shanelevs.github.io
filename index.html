@@ -6,14 +6,14 @@
     <title>ShaneLevs · AgentDeck 与 GoodJob</title>
     <meta
       name="description"
-      content="ShaneLevs 的两个产品：AgentDeck（多应用 AI 配置管理器）与 GoodJob（本地优先的求职桌面 Agent）。把标志采样成线场，划过卡片试试。"
+      content="ShaneLevs 的两个产品：AgentDeck 是多应用 AI 配置管理器，GoodJob 是本地优先的求职桌面 Agent，产品站入口在这里。"
     />
     <link rel="canonical" href="https://shanelevs.github.io/" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="ShaneLevs · AgentDeck 与 GoodJob" />
     <meta
       property="og:description"
-      content="两个产品，一场线场：AgentDeck 与 GoodJob 的产品站入口。"
+      content="AgentDeck（多应用 AI 配置管理器）与 GoodJob（求职桌面 Agent）的产品站入口。两个桌面产品，一个管配置，一个管求职，都从这里进。"
     />
     <meta property="og:url" content="https://shanelevs.github.io/" />
     <meta property="og:image" content="https://shanelevs.github.io/share.jpg" />
@@ -60,7 +60,6 @@
       header.top { padding: 28px 0 0; }
       .top-row { display: flex; align-items: center; gap: 24px; }
       .wordmark { font-family: var(--serif); font-size: 24px; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
-      .wordmark-sub { color: var(--muted); font-size: 14px; }
       .top-actions { margin-left: auto; display: flex; align-items: center; gap: 20px; }
       .top-actions .gh {
         display: inline-flex; align-items: center; min-height: 44px;
@@ -68,14 +67,6 @@
         border-bottom: 1px solid var(--ink); padding-bottom: 1px;
       }
       .top-actions .gh:hover { color: #2152e7; border-color: #2152e7; }
-      .motion-toggle {
-        display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 8px 18px;
-        border: 1px solid var(--line); border-radius: 999px; background: transparent;
-        font: 400 14px var(--sans); color: var(--ink); cursor: pointer;
-      }
-      .motion-toggle .dot { width: 8px; height: 8px; border-radius: 50%; background: #2152e7; flex: none; }
-      .motion-toggle[aria-pressed="false"] .dot { background: var(--muted); }
-      .motion-toggle:hover { border-color: var(--ink); }
 
       /* ---------- hero ---------- */
       .hero { padding: 72px 0 8px; }
@@ -117,7 +108,6 @@
       .card-head { display: flex; align-items: center; gap: 12px; position: relative; z-index: 2; }
       .card-head canvas.mini { width: 26px; height: 26px; flex: none; }
       .card-head .name { font-size: 17px; font-weight: 700; letter-spacing: 0.01em; }
-      .card-head .scan-hint { margin-left: auto; font-size: 12px; opacity: 0.55; font-family: var(--mono); }
       .field-wrap { position: relative; flex: 1; min-height: 330px; margin: 18px 0 6px; }
       .field-wrap canvas.field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
       .field-fallback { position: absolute; inset: 0; display: grid; place-items: center; }
@@ -143,15 +133,8 @@
       a:hover .arrow { transform: translateX(3px); }
       .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-      /* ---------- status strip + footer ---------- */
-      .status-strip {
-        display: flex; flex-wrap: wrap; gap: 12px 40px; padding: 36px 0 0;
-        font-family: var(--mono); font-size: 13px; color: var(--muted);
-      }
-      .status-strip .item { display: inline-flex; align-items: center; gap: 9px; }
-      .status-strip .dot { width: 7px; height: 7px; border-radius: 50%; background: #2152e7; flex: none; }
-      footer.closing { padding: 110px 0 0; }
-      .close-line { margin: 0 0 40px; font-family: var(--serif); font-size: clamp(28px, 3.6vw, 42px); font-weight: 400; line-height: 1.3; }
+      /* ---------- footer ---------- */
+      footer.closing { padding: 72px 0 0; }
       .foot-links { display: flex; flex-wrap: wrap; gap: 10px 36px; padding: 28px 0; border-top: 1px solid var(--line); }
       .foot-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; text-decoration: none; }
       .foot-links a:hover { color: #2152e7; }
@@ -175,7 +158,6 @@
         .hero .intro { justify-self: start; padding-bottom: 0; }
         .lcard { min-height: 520px; padding: 22px 22px 24px; }
         .field-wrap { min-height: 280px; }
-        .wordmark-sub { display: none; }
       }
       @media (prefers-reduced-motion: reduce) {
         .lcard, .plate, .btn-open, .arrow { transition: none !important; }
@@ -195,12 +177,8 @@
     <header class="top">
       <div class="wrap top-row">
         <a class="wordmark" href="/">ShaneLevs</a>
-        <span class="wordmark-sub">Visual studies</span>
         <div class="top-actions">
           <a class="gh" href="https://github.com/ShaneLevs">GitHub ↗</a>
-          <button class="motion-toggle" id="motionToggle" type="button" aria-pressed="true">
-            <span class="dot" aria-hidden="true"></span>动效
-          </button>
         </div>
       </div>
     </header>
@@ -210,12 +188,9 @@
         <div class="wrap">
           <div class="hero-grid">
             <h1>AgentDeck 与 GoodJob</h1>
-            <p class="intro">划过熟悉的标志，看它在表面之下重新浮现。</p>
+            <p class="intro">AgentDeck 支持 14 个 AI Agent；GoodJob 覆盖简历、投递与模拟面试。</p>
           </div>
-          <p class="sub">
-            两个桌面产品的入口。每个标志只采样一次，变成 60 × 60 的亮度表，
-            再用四档线宽慢慢拼回来。<span class="mono">One path. A field of light. Four line weights.</span>
-          </p>
+          <p class="sub">两个桌面产品的入口都在下面两张卡里：一个管 AI Agent 的配置，一个管求职的流程。点任意一张卡，去它的产品站。</p>
 
           <div class="cards" id="cards">
             <div class="cardwrap">
@@ -229,12 +204,11 @@
                 data-detect="#4eaeff"
                 data-src="/AgentDeck/icons/logo.png"
                 data-fallback="/AgentDeck/icons/logo.png"
-                aria-label="AgentDeck 产品卡。指针划过或按 Tab 聚焦到卡片时，线场中的亮区会被蓝色检测框标出。"
+                aria-label="AgentDeck：统一管理 14 个 AI Agent 的 API 配置、用量统计、MCP 与 Skill 的桌面应用"
               >
                 <div class="card-head">
                   <canvas class="mini" width="26" height="26" aria-hidden="true"></canvas>
                   <span class="name">AgentDeck</span>
-                  <span class="scan-hint">Hover to scan</span>
                 </div>
                 <div class="field-wrap">
                   <canvas class="field" aria-hidden="true"></canvas>
@@ -262,12 +236,11 @@
                 data-detect="#267dff"
                 data-src="/icons/goodjob.png"
                 data-fallback="/icons/goodjob.png"
-                aria-label="GoodJob 产品卡。指针划过或按 Tab 聚焦到卡片时，线场中的亮区会被蓝色检测框标出。"
+                aria-label="GoodJob：本地优先的求职桌面 Agent，覆盖简历、岗位投递与模拟面试"
               >
                 <div class="card-head">
                   <canvas class="mini" width="26" height="26" aria-hidden="true"></canvas>
                   <span class="name">GoodJob</span>
-                  <span class="scan-hint">Hover to scan</span>
                 </div>
                 <div class="field-wrap">
                   <canvas class="field" aria-hidden="true"></canvas>
@@ -285,18 +258,12 @@
             </div>
           </div>
 
-          <div class="status-strip" aria-label="线场状态">
-            <span class="item"><span class="dot" aria-hidden="true"></span>标志已采样 · 60 × 60 亮度表</span>
-            <span class="item"><span class="dot" aria-hidden="true"></span>动效可暂停</span>
-            <span class="item"><span class="dot" aria-hidden="true"></span>划过卡片时，线条散开再回到网格</span>
-          </div>
         </div>
       </section>
     </main>
 
     <footer class="closing">
       <div class="wrap">
-        <p class="close-line">两个产品，一场线场，四档线宽。</p>
         <div class="foot-links">
           <a href="/AgentDeck/">AgentDeck 产品站</a>
           <a href="/GoodJob/">GoodJob 产品站</a>
@@ -315,11 +282,6 @@
         'use strict'
         var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)')
         var motionOn = !REDUCED.matches
-        var toggle = document.getElementById('motionToggle')
-        function syncToggle() {
-          if (toggle) toggle.setAttribute('aria-pressed', String(motionOn))
-        }
-        syncToggle()
 
         /* ---------- shared value-noise table (xorshift, seed 7319) ---------- */
         var NOISE_N = 128
@@ -402,7 +364,9 @@
           this.vx = new Float32Array(1800)
           this.vy = new Float32Array(1800)
           this.pulse = 0
-          this.pointer = { x: -9999, y: -9999, inside: false, lastX: 0, lastY: 0, anchorX: 0, anchorY: 0 }
+          this.pointer = { x: -9999, y: -9999, inside: false, anchorX: 0, anchorY: 0, clientX: 0, clientY: 0 }
+          this.wantX = new Float32Array(1800)
+          this.wantY = new Float32Array(1800)
           this.focused = false
           this.visible = false
           this.running = false
@@ -462,17 +426,14 @@
         }
 
         FieldCard.prototype._onMove = function (e, forcePulse) {
-          var rect = this.canvas.getBoundingClientRect()
-          var x = e.clientX - rect.left
-          var y = e.clientY - rect.top
           var p = this.pointer
-          var moved = Math.hypot(x - p.anchorX, y - p.anchorY)
+          p.clientX = e.clientX
+          p.clientY = e.clientY
+          var moved = Math.hypot(e.clientX - p.anchorX, e.clientY - p.anchorY)
           if (forcePulse || moved > 1.5) {
             this.pulse = 1
-            p.anchorX = x; p.anchorY = y
+            p.anchorX = e.clientX; p.anchorY = e.clientY
           }
-          p.x = x; p.y = y; p.lastX = x; p.lastY = y
-          if (!this.focused) this._maybeScan()
         }
 
         FieldCard.prototype._wantBoxes = function () {
@@ -515,31 +476,42 @@
         FieldCard.prototype._stepPhysics = function (dt) {
           var L = this._layout()
           var R = L.side / 4
+          var segH = L.side / 30
           var p = this.pointer
-          if (this.pulse > 0.003 && p.inside) {
-            var px = p.x, py = p.y
-            for (var row = 0; row < 30; row++) {
-              for (var col = 0; col < 60; col++) {
-                var idx = row * 60 + col
-                var sx = L.x0 + (col + 0.5) * L.cell + this.dx[idx]
-                var sy = L.y0 + (row + 0.5) * (L.side / 30) + this.dy[idx] * 0.58
-                var ddx = sx - px, ddy = sy - py
+          var px = -9999, py = -9999
+          var active = this.pulse > 0.003 && p.inside
+          if (active) {
+            var rect = this.canvas.getBoundingClientRect()
+            px = p.clientX - rect.left
+            py = p.clientY - rect.top
+            p.x = px; p.y = py
+          }
+          for (var row = 0; row < 30; row++) {
+            for (var col = 0; col < 60; col++) {
+              var idx = row * 60 + col
+              var wantX = 0, wantY = 0
+              if (active) {
+                var bx = L.x0 + (col + 0.5) * L.cell
+                var by = L.y0 + (row + 0.5) * segH
+                var ddx = bx - px, ddy = by - py
                 var d = Math.sqrt(ddx * ddx + ddy * ddy)
-                if (d >= R || d < 0.01) continue
-                var fall = 1 - d / R
-                fall *= fall
-                var mag = fall * this.pulse * 25 * dt * 3.0
-                this.vx[idx] += (ddx / d) * mag
-                this.vy[idx] += (ddy / d) * 0.58 * mag
+                if (d < R && d > 0.01) {
+                  var fall = 1 - d / R
+                  var mag = fall * fall * this.pulse * 25
+                  wantX = (ddx / d) * mag
+                  wantY = (ddy / d) * mag
+                }
               }
+              this.wantX[idx] = wantX
+              this.wantY[idx] = wantY
             }
           }
           var remaining = dt
           while (remaining > 0) {
             var h = Math.min(remaining, 1 / 30)
             for (var i = 0; i < 1800; i++) {
-              var ax = -145 * this.dx[i] - 19 * this.vx[i]
-              var ay = -145 * this.dy[i] - 19 * this.vy[i]
+              var ax = 145 * (this.wantX[i] - this.dx[i]) - 19 * this.vx[i]
+              var ay = 145 * (this.wantY[i] - this.dy[i]) - 19 * this.vy[i]
               this.vx[i] += ax * h
               this.vy[i] += ay * h
               this.dx[i] += this.vx[i] * h
@@ -717,9 +689,12 @@
             ctx.moveTo(bx + t, by + bw); ctx.lineTo(bx, by + bw); ctx.lineTo(bx, by + bw - t)
             ctx.stroke()
             ctx.fillStyle = color
+            ctx.beginPath()
+            ctx.arc(bx + bw / 2, by + bw / 2, 2.5, 0, Math.PI * 2)
+            ctx.fill()
             ctx.font = '10px ui-monospace, Menlo, Consolas, monospace'
             ctx.textAlign = 'left'
-            ctx.fillText('x' + Math.round(b.x) + ' y' + Math.round(b.y), bx, Math.max(12, by - 6))
+            ctx.fillText('x:' + (b.x + 4.5).toFixed(1) + ' y:' + (b.y + 4.5).toFixed(1), bx, Math.max(12, by - 6))
             ctx.restore()
           })
         }
@@ -845,18 +820,6 @@
           }
         }
 
-        FieldCard.prototype.setMotion = function () {
-          this.t = 0
-          this.dx.fill(0); this.dy.fill(0); this.vx.fill(0); this.vy.fill(0)
-          this.pulse = 0
-          this._syncLoop()
-          if (!motionOn && this.field) {
-            this._maybeHideBoxes()
-            if (this._wantBoxes()) this._scan(true)
-            this._draw()
-          }
-        }
-
         FieldCard.prototype.load = function () {
           var self = this
           var src = this.root.getAttribute('data-src')
@@ -896,18 +859,6 @@
           })
           document.addEventListener('visibilitychange', function () {
             cards.forEach(function (c) { c._syncLoop() })
-          })
-          if (toggle) {
-            toggle.addEventListener('click', function () {
-              motionOn = !motionOn
-              syncToggle()
-              cards.forEach(function (c) { c.setMotion() })
-            })
-          }
-          REDUCED.addEventListener && REDUCED.addEventListener('change', function (e) {
-            motionOn = !e.matches
-            syncToggle()
-            cards.forEach(function (c) { c.setMotion() })
           })
         }
 
