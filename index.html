@@ -1,568 +1,294 @@
 <!doctype html>
-<html lang="zh-CN" data-type="software" data-radius="sharp" data-buttons="solid">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>ShaneLevs · 我做的桌面工具与开源项目</title>
+    <title>ShaneLevs · AgentDeck 与 GoodJob</title>
     <meta
       name="description"
-      content="ShaneLevs（Shane）的项目主页：AgentDeck 与 GoodJob 两个产品站，以及我维护的项目和 Fork 的入口。"
+      content="ShaneLevs 的两个产品：AgentDeck（多应用 AI 配置管理器）与 GoodJob（本地优先的求职桌面 Agent）。把标志采样成线场，划过卡片试试。"
     />
-    <meta name="page-type" content="software" />
-    <meta name="site-kind" content="software" />
     <link rel="canonical" href="https://shanelevs.github.io/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="ShaneLevs · 我做的桌面工具与开源项目" />
+    <meta property="og:title" content="ShaneLevs · AgentDeck 与 GoodJob" />
     <meta
       property="og:description"
-      content="两个产品站、五个我维护的项目、两个 Fork，全部入口汇总。"
+      content="两个产品，一场线场：AgentDeck 与 GoodJob 的产品站入口。"
     />
     <meta property="og:url" content="https://shanelevs.github.io/" />
     <meta property="og:image" content="https://shanelevs.github.io/share.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#161c1a" />
+    <meta name="theme-color" content="#fafaf8" />
     <link rel="icon" type="image/png" href="https://github.com/ShaneLevs.png?size=64" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..700&family=Funnel+Sans:wght@400..600&family=DM+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
     <style>
-      /* Deal: palette green-black-bone, type funnel, radius sharp. Dark page (tech). */
+      /* Style reference: StyleKit "Quantized Line Field".
+         Paper #fafaf8, graphite #eeeeeb, ink #202220, cobalt for marks.
+         One path sampled once into a 60x60 luminance field, drawn as
+         60 columns x 30 segments in four quantized line weights. */
       :root {
-        --p-bg: #161c1a;
-        --p-surface: #1f2725;
-        --p-ink: #e3e2da;
-        --p-muted: #8e948d;
-        --p-accent: #9fc7b8;
-        --p-accent-ink: #161c1a;
-        --p-action: #9fc7b8;
-        --p-action-ink: #161c1a;
-        --line: rgba(227, 226, 218, 0.14);
-        --line-strong: rgba(227, 226, 218, 0.28);
-        --font-display: "Funnel Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
-        --font-text: "Funnel Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
-        --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-        --display-weight: 400;
-        --nav: 72px;
-        --gut: 80px;
-        --r-lg: 12px;
-        --r-md: 8px;
-        --r-sm: 6px;
-        --btn-h: 44px;
+        --paper: #fafaf8;
+        --graphite: #eeeeeb;
+        --ink: #202220;
+        --muted: #686d68;
+        --line: rgba(32, 34, 32, 0.16);
+        --serif: Georgia, "Times New Roman", "Songti SC", "STSong", "Noto Serif SC", serif;
+        --sans: Arial, "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        --r-card: 17px;
       }
       * { box-sizing: border-box; }
       html, body { margin: 0; }
-      html { -webkit-text-size-adjust: 100%; scroll-padding-top: 0; }
+      html { -webkit-text-size-adjust: 100%; }
       body {
-        font: 400 16px/1.65 var(--font-text);
-        color: var(--p-ink);
-        background: var(--p-bg);
-        overflow-x: hidden;
+        font: 400 16px/1.65 var(--sans);
+        color: var(--ink);
+        background: var(--paper);
       }
-      ::selection { background: var(--p-accent); color: var(--p-accent-ink); }
-      a { color: var(--p-accent); }
-      a:focus-visible, button:focus-visible {
-        outline: 2px solid var(--p-accent);
-        outline-offset: 3px;
-        border-radius: var(--r-sm);
+      a { color: inherit; }
+      a:focus-visible, button:focus-visible, .lcard:focus-visible {
+        outline: 2px solid var(--ink); outline-offset: 3px;
       }
-      .wrap { width: min(100% - 2 * var(--gut), 1280px); margin-inline: auto; position: relative; }
-      .mono { font-family: var(--font-mono); }
-
-      /* ---------- nav (nav-cards, hand-rolled) ---------- */
-      header.nav {
-        position: fixed; inset: 0 0 auto 0; height: var(--nav); z-index: 10;
-        background: var(--p-bg);
-        border-bottom: 1px solid var(--line);
-      }
-      header.nav .wrap { height: 100%; display: flex; align-items: center; gap: 32px; }
+      .wrap { width: min(100% - 48px, 1200px); margin-inline: auto; }
       .skip-link {
-        position: absolute; left: 0; top: -60px; z-index: 30;
-        display: inline-flex; align-items: center; min-height: var(--btn-h); padding: 0 16px;
-        background: var(--p-accent); color: var(--p-accent-ink); font-weight: 500; border-radius: var(--r-sm);
+        position: absolute; left: 24px; top: -60px; z-index: 30;
+        display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+        background: var(--ink); color: var(--paper); text-decoration: none; border-radius: 8px;
       }
-      .skip-link:focus { top: 12px; text-decoration: none; }
-      .brand {
-        display: inline-flex; align-items: center; gap: 10px; margin-right: auto;
-        color: var(--p-ink); text-decoration: none;
-        font-family: var(--font-display); font-size: 20px; font-weight: 500; letter-spacing: -0.02em;
-        min-height: var(--btn-h);
-      }
-      .brand img { width: 30px; height: 30px; border-radius: 50%; display: block; }
-      nav.site { display: flex; align-items: center; gap: 28px; }
-      nav.site a {
-        display: inline-flex; align-items: center; min-height: var(--btn-h);
-        color: var(--p-ink); font-size: 15px; font-weight: 500; text-decoration: none; position: relative;
-      }
-      nav.site a::after {
-        content: ""; position: absolute; left: 0; bottom: 8px; height: 2px; width: 100%;
-        background: var(--p-accent); transform: scaleX(0); transform-origin: left;
-        transition: transform 220ms ease;
-      }
-      nav.site a:hover::after { transform: scaleX(1); }
-      .btn {
-        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-        min-height: var(--btn-h); padding: 10px 24px; border-radius: var(--r-sm);
-        font: 500 16px/1.2 var(--font-text); text-decoration: none; border: 1px solid transparent;
-        transition: transform 160ms ease, filter 160ms ease, background-color 160ms ease;
-      }
-      .btn--primary { background: var(--p-action); color: var(--p-action-ink); }
-      .btn--primary:hover { filter: brightness(1.07); transform: translateY(-1px); text-decoration: none; }
-      .btn--primary:active { transform: translateY(1px); }
-      .nav__toggle {
-        display: none; width: 44px; height: 44px; flex: none;
-        align-items: center; justify-content: center;
-        background: transparent; border: 1px solid var(--line-strong); border-radius: var(--r-sm);
-        color: var(--p-ink); cursor: pointer;
-      }
-      .nav__toggle svg { width: 20px; height: 20px; }
-      .sheet {
-        display: none; position: fixed; inset: var(--nav) 0 auto 0; z-index: 9;
-        background: var(--p-bg); border-bottom: 1px solid var(--line); padding: 12px 0 24px;
-      }
-      .sheet a {
-        display: flex; align-items: center; min-height: 56px; padding: 0 4px;
-        color: var(--p-ink); font-size: 18px; font-weight: 500; text-decoration: none;
-        border-bottom: 1px solid var(--line);
-      }
-      .sheet .btn { margin-top: 20px; width: 100%; }
-      .sheet.open { display: block; }
+      .skip-link:focus { top: 12px; }
 
-      /* ---------- hero (triptych) ---------- */
-      .hero { position: relative; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; }
-      .hero canvas.ground { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-      .hero .wrap {
-        flex: 1; display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px;
-        padding-top: calc(var(--nav) + 48px); padding-bottom: 64px; align-content: center;
+      /* ---------- header ---------- */
+      header.top { padding: 28px 0 0; }
+      .top-row { display: flex; align-items: center; gap: 24px; }
+      .wordmark { font-family: var(--serif); font-size: 24px; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
+      .wordmark-sub { color: var(--muted); font-size: 14px; }
+      .top-actions { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+      .top-actions .gh {
+        display: inline-flex; align-items: center; min-height: 44px;
+        font-size: 15px; text-decoration: none;
+        border-bottom: 1px solid var(--ink); padding-bottom: 1px;
       }
-      .hero__text { grid-column: 1 / span 3; align-self: center; }
+      .top-actions .gh:hover { color: #2152e7; border-color: #2152e7; }
+      .motion-toggle {
+        display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 8px 18px;
+        border: 1px solid var(--line); border-radius: 999px; background: transparent;
+        font: 400 14px var(--sans); color: var(--ink); cursor: pointer;
+      }
+      .motion-toggle .dot { width: 8px; height: 8px; border-radius: 50%; background: #2152e7; flex: none; }
+      .motion-toggle[aria-pressed="false"] .dot { background: var(--muted); }
+      .motion-toggle:hover { border-color: var(--ink); }
+
+      /* ---------- hero ---------- */
+      .hero { padding: 72px 0 8px; }
+      .hero-grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 24px; align-items: end; }
       .hero h1 {
-        margin: 0 0 20px; font-family: var(--font-display); font-weight: var(--display-weight);
-        font-size: clamp(40px, 3.9vw, 52px); line-height: 1.08; letter-spacing: -0.03em;
+        margin: 0; font-family: var(--serif); font-weight: 400;
+        font-size: clamp(40px, 5.2vw, 57px); line-height: 1.16; letter-spacing: -0.01em;
       }
-      .hero h1 .liquid { display: inline-block; will-change: filter; }
-      .hero__lead { margin: 0 0 28px; font-size: 17px; line-height: 1.6; color: var(--p-ink); max-width: 30ch; }
-      .hero__facts {
-        margin: 0; font-family: var(--font-mono); font-size: 13px; line-height: 1.8; color: var(--p-muted);
-        border-top: 1px solid var(--line); padding-top: 16px;
-      }
-      .hero__facts b { color: var(--p-accent); font-weight: 500; }
-      .hero__collage { grid-column: 4 / span 6; position: relative; min-height: 560px; }
-      .piece {
-        position: absolute; border-radius: var(--r-lg); border: 1px solid var(--line-strong);
-        background: var(--p-surface); overflow: hidden;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
-      }
-      .piece img { display: block; width: 100%; height: auto; }
-      .piece--shot { top: 0; right: 0; width: 76%; }
-      .piece--shot img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top; width: 100%; }
-      .piece--ad { left: 0; bottom: 12%; width: 60%; }
-      .piece--term { right: 4%; bottom: 0; width: 56%; padding: 16px 18px; font-family: var(--font-mono); font-size: 13px; line-height: 1.9; color: var(--p-muted); }
-      .piece--term .cmd { color: var(--p-ink); }
-      .piece--term .ok { color: var(--p-accent); }
-      .winbar {
-        display: flex; align-items: center; gap: 8px; padding: 10px 14px;
-        border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 12px; color: var(--p-muted);
-      }
-      .winbar .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line-strong); flex: none; }
-      .winbar .dot.on { background: var(--p-accent); }
-      .winbar .title { margin-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .agent-rows { padding: 8px 14px 12px; }
-      .agent-row {
-        display: flex; align-items: center; gap: 10px; padding: 9px 0;
-        border-bottom: 1px solid var(--line); font-size: 14px;
-      }
-      .agent-row:last-child { border-bottom: 0; }
-      .agent-row .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--p-accent); flex: none; }
-      .agent-row .name { font-weight: 500; }
-      .agent-row .meta { margin-left: auto; font-family: var(--font-mono); font-size: 12px; color: var(--p-muted); white-space: nowrap; }
-      .hero__cta { grid-column: 10 / span 3; align-self: center; display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
-      .hero__cta .btn { min-height: 64px; font-size: 20px; padding: 16px 28px; }
-      .hero__cta p { margin: 0; font-size: 14px; color: var(--p-muted); line-height: 1.6; }
-      [data-enter] { animation: enter 900ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-      [data-enter="2"] { animation-delay: 120ms; }
-      [data-enter="3"] { animation-delay: 240ms; }
-      [data-enter="4"] { animation-delay: 360ms; }
-      @keyframes enter { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+      .hero .intro { margin: 0; font-size: 15px; line-height: 1.8; color: var(--muted); max-width: 32ch; justify-self: end; padding-bottom: 8px; }
+      .hero .sub { margin: 28px 0 0; font-size: 17px; line-height: 1.75; max-width: 44em; }
+      .hero .sub .mono { font-family: var(--mono); font-size: 14px; color: var(--muted); }
 
-      /* ---------- sections ---------- */
-      section.block { padding: 120px 0 72px; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
-      section.block.alt { background: #101514; }
-      .sec-head { margin-bottom: 48px; }
-      .sec-head h2 {
-        margin: 0 0 12px; font-family: var(--font-display); font-weight: var(--display-weight);
-        font-size: clamp(30px, 3.4vw, 48px); line-height: 1.15; letter-spacing: -0.03em;
+      /* ---------- cards ---------- */
+      .cards {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 19px;
+        padding: 56px 0 0;
       }
-      .sec-head p { margin: 0; font-size: 17px; color: var(--p-muted); max-width: 42em; }
-      .sec-head .kicker { font-family: var(--font-mono); font-size: 13px; color: var(--p-accent); margin: 0 0 14px; }
+      .cardwrap { position: relative; }
+      .plate {
+        position: absolute; inset: 0; border-radius: var(--r-card);
+        border: 1px solid rgba(32, 34, 32, 0.12);
+        transform: translateY(6px); opacity: 0.7;
+        transition: transform 300ms ease-out, opacity 300ms ease-out;
+      }
+      .lcard {
+        position: relative; display: flex; flex-direction: column;
+        min-height: 640px; padding: 26px 28px 28px;
+        border-radius: var(--r-card); overflow: hidden; isolation: isolate;
+        transition: transform 300ms ease-out;
+      }
+      .cardwrap:hover .lcard, .lcard:focus-visible { transform: translateY(-4px); }
+      .cardwrap:hover .plate { transform: translateY(12px); opacity: 1; }
+      .lcard--dark { background: #111212; color: #fafaf8; border: 1px solid rgba(250, 250, 248, 0.14); }
+      .lcard--dark .plate { background: #4a4d4b; }
+      .lcard--light { background: var(--graphite); color: var(--ink); border: 1px solid rgba(32, 34, 32, 0.12); }
+      .lcard--light .plate { background: #cdcdc9; }
+      .lcard:focus-visible { outline-color: #267dff; }
 
-      /* product cards */
-      .featured { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-      .pcard {
-        display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-lg);
-        background: var(--p-surface); overflow: hidden; color: var(--p-ink);
-        transition: transform 180ms ease, border-color 180ms ease;
+      .card-head { display: flex; align-items: center; gap: 12px; position: relative; z-index: 2; }
+      .card-head canvas.mini { width: 26px; height: 26px; flex: none; }
+      .card-head .name { font-size: 17px; font-weight: 700; letter-spacing: 0.01em; }
+      .card-head .scan-hint { margin-left: auto; font-size: 12px; opacity: 0.55; font-family: var(--mono); }
+      .field-wrap { position: relative; flex: 1; min-height: 330px; margin: 18px 0 6px; }
+      .field-wrap canvas.field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .field-fallback { position: absolute; inset: 0; display: grid; place-items: center; }
+      .field-fallback img { width: 46%; max-width: 260px; height: auto; }
+      .field-fallback[hidden] { display: none; }
+      .card-desc { margin: 0 0 18px; font-size: 15px; line-height: 1.7; position: relative; z-index: 2; max-width: 34em; }
+      .lcard--dark .card-desc { color: rgba(250, 250, 248, 0.72); }
+      .lcard--light .card-desc { color: rgba(32, 34, 32, 0.66); }
+      .slogan { margin: 0 0 20px; font-size: clamp(26px, 2.6vw, 34px); font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; position: relative; z-index: 2; }
+      .card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; position: relative; z-index: 2; margin-top: auto; }
+      .btn-open {
+        display: inline-flex; align-items: center; min-height: 48px; padding: 12px 24px;
+        border-radius: 999px; font-size: 16px; font-weight: 700; text-decoration: none;
+        transition: transform 300ms ease-out;
       }
-      .pcard:hover { transform: translateY(-2px); border-color: var(--p-accent); }
-      .pcard .shot { border-bottom: 1px solid var(--line); background: var(--p-bg); }
-      .pcard .shot img { display: block; width: 100%; height: 300px; object-fit: cover; object-position: top; }
-      .pcard .body { display: flex; flex-direction: column; gap: 10px; padding: 28px; flex: 1; }
-      .pcard .head { display: flex; align-items: center; gap: 14px; }
-      .pcard .icon { width: 48px; height: 48px; border-radius: var(--r-md); overflow: hidden; flex: none; background: var(--p-bg); border: 1px solid var(--line); display: grid; place-items: center; font-family: var(--font-mono); font-size: 18px; color: var(--p-accent); }
-      .pcard .icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
-      .pcard h3 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; }
-      .pcard .tag { font-family: var(--font-mono); font-size: 12px; color: var(--p-muted); }
-      .pcard p.desc { margin: 0; font-size: 16px; line-height: 1.65; }
-      .pcard .links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: auto; padding-top: 12px; }
-      .pcard .links a { display: inline-flex; align-items: center; min-height: var(--btn-h); font-weight: 500; }
-      .arrow { display: inline-block; transition: transform 180ms ease; }
+      .lcard--dark .btn-open { background: #fafaf8; color: #111212; }
+      .lcard--light .btn-open { background: #202220; color: #fafaf8; }
+      .btn-open:hover { transform: translateY(-2px); }
+      .btn-open:active { transform: translateY(0); }
+      .card-actions .repo-link { display: inline-flex; align-items: center; min-height: 48px; font-size: 15px; text-decoration: none; }
+      .card-actions .repo-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+      .arrow { display: inline-block; transition: transform 300ms ease-out; }
       a:hover .arrow { transform: translateX(3px); }
-      .bigfrag .agent-row { padding: 13px 0; font-size: 15px; }
-      .bigfrag { height: 300px; display: flex; flex-direction: column; }
-      .bigfrag .agent-rows { overflow: hidden; }
-      .bigfrag .foot { margin-top: auto; padding: 12px 14px; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 12px; color: var(--p-muted); }
+      .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-      /* own project rows */
-      .rows { border-top: 1px solid var(--line); }
-      .row {
-        display: grid; grid-template-columns: 52px minmax(0, 1fr) auto auto auto; align-items: center; gap: 24px;
-        padding: 22px 8px; min-height: 88px; border-bottom: 1px solid var(--line);
-        color: var(--p-ink); text-decoration: none;
-        transition: background-color 180ms ease, padding-left 180ms ease;
+      /* ---------- status strip + footer ---------- */
+      .status-strip {
+        display: flex; flex-wrap: wrap; gap: 12px 40px; padding: 36px 0 0;
+        font-family: var(--mono); font-size: 13px; color: var(--muted);
       }
-      .row:hover { background: var(--p-surface); padding-left: 16px; }
-      .row__idx { font-family: var(--font-mono); font-size: 13px; color: var(--p-accent); }
-      .row__name { display: block; font-family: var(--font-display); font-size: 24px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.25; }
-      .row__desc { display: block; margin-top: 4px; font-size: 15px; color: var(--p-muted); line-height: 1.6; }
-      .row__meta { font-family: var(--font-mono); font-size: 12px; color: var(--p-muted); white-space: nowrap; }
-      .row__date { font-family: var(--font-mono); font-size: 12px; color: var(--p-muted); white-space: nowrap; }
-      .row__go { font-weight: 500; color: var(--p-accent); white-space: nowrap; }
-
-      /* fork cards */
-      .forks { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-      .fcard {
-        display: flex; flex-direction: column; gap: 16px; padding: 32px;
-        border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--p-surface);
-        transition: transform 180ms ease, border-color 180ms ease;
+      .status-strip .item { display: inline-flex; align-items: center; gap: 9px; }
+      .status-strip .dot { width: 7px; height: 7px; border-radius: 50%; background: #2152e7; flex: none; }
+      footer.closing { padding: 110px 0 0; }
+      .close-line { margin: 0 0 40px; font-family: var(--serif); font-size: clamp(28px, 3.6vw, 42px); font-weight: 400; line-height: 1.3; }
+      .foot-links { display: flex; flex-wrap: wrap; gap: 10px 36px; padding: 28px 0; border-top: 1px solid var(--line); }
+      .foot-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; text-decoration: none; }
+      .foot-links a:hover { color: #2152e7; }
+      .legal {
+        display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: center;
+        padding: 20px 0 36px; border-top: 1px solid var(--line);
+        font-size: 13px; color: var(--muted);
       }
-      .fcard:hover { transform: translateY(-2px); border-color: var(--p-accent); }
-      .fcard .head { display: flex; align-items: center; gap: 16px; }
-      .fcard .icon { width: 56px; height: 56px; flex: none; border-radius: var(--r-md); border: 1px solid var(--line-strong); display: grid; place-items: center; font-family: var(--font-display); font-size: 24px; font-weight: 500; color: var(--p-accent); background: var(--p-bg); }
-      .fcard h3 { margin: 0; font-family: var(--font-display); font-size: 28px; font-weight: 500; letter-spacing: -0.02em; }
-      .badge {
-        margin-left: auto;
-        display: inline-flex; align-items: center; min-height: 28px; padding: 3px 12px;
-        border: 1px solid var(--p-accent); border-radius: 999px; color: var(--p-accent);
-        font-family: var(--font-mono); font-size: 12px; font-weight: 500; white-space: nowrap;
-      }
-      .fcard .upstream { font-family: var(--font-mono); font-size: 13px; color: var(--p-muted); margin: 0; }
-      .fcard p.desc { margin: 0; font-size: 16px; line-height: 1.7; }
-      .fcard dl { margin: 0; border-top: 1px solid var(--line); }
-      .fcard dl div { display: flex; gap: 16px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); }
-      .fcard dt { flex: none; width: 88px; font-size: 13px; color: var(--p-muted); }
-      .fcard dd { margin: 0; font-size: 14px; font-family: var(--font-mono); overflow-wrap: anywhere; }
-      .fcard .links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: auto; }
-      .fcard .links a { display: inline-flex; align-items: center; min-height: var(--btn-h); font-weight: 500; }
-
-      /* footer / close */
-      footer.closing { padding: 120px 0 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; border-top: 1px solid var(--line); }
-      .close-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; padding-bottom: 64px; }
-      .close-word { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(56px, 9vw, 128px); line-height: 0.95; letter-spacing: -0.04em; }
-      .close-side { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
-      .close-side p { margin: 0; color: var(--p-muted); font-size: 15px; max-width: 30ch; }
-      .close-side .btn { min-height: 56px; padding: 14px 32px; font-size: 18px; }
-      .foot-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 24px; padding: 48px 0; border-top: 1px solid var(--line); }
-      .foot-grid h3 { margin: 0 0 16px; font-size: 14px; font-weight: 500; color: var(--p-muted); }
-      .foot-grid ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-      .foot-grid a { display: inline-flex; align-items: center; min-height: 44px; color: var(--p-ink); text-decoration: none; font-size: 15px; }
-      .foot-grid a:hover { color: var(--p-accent); }
-      .foot-grid .about { color: var(--p-muted); font-size: 15px; max-width: 34ch; margin: 0; }
-      .legal { display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: center; padding: 24px 0 calc(32px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); font-size: 13px; color: var(--p-muted); }
-      .legal a { display: inline-flex; align-items: center; min-height: 44px; color: var(--p-muted); }
-      .legal a:hover { color: var(--p-accent); }
+      .legal a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; }
+      .legal a:hover { color: var(--ink); }
       .legal .right { margin-left: auto; }
 
-      @media (min-width: 1024px) {
-        .fcard { min-height: 540px; }
+      @media (max-width: 900px) {
+        .cards { grid-template-columns: 1fr; }
+        .lcard { min-height: 560px; }
       }
-      @media (max-width: 1023px) {
-        :root { --gut: 48px; }
-        .hero .wrap { grid-template-columns: repeat(12, 1fr); }
-        .hero__text { grid-column: 1 / span 12; align-self: start; }
-        .hero__lead { max-width: 52ch; }
-        .hero__collage { grid-column: 1 / span 12; min-height: 440px; }
-        .hero__cta { grid-column: 1 / span 12; align-self: start; flex-direction: row; align-items: center; }
-        .hero__cta .btn { min-width: 240px; }
-        .featured, .forks { grid-template-columns: 1fr; }
-        .foot-grid { grid-template-columns: 1fr 1fr; }
-      }
-      @media (max-width: 639px) {
-        :root { --gut: 24px; --nav: 56px; }
-        nav.site { display: none; }
-        header.nav .btn { display: none; }
-        .nav__toggle { display: inline-flex; }
-        .hero .wrap { padding-top: calc(var(--nav) + 24px); padding-bottom: 40px; gap: 32px; align-content: start; }
-        .hero__collage { min-height: 0; display: flex; flex-direction: column; gap: 16px; }
-        .hero__collage .piece { position: relative; width: 100%; left: auto; right: auto; top: auto; bottom: auto; }
-        .hero__cta { flex-direction: column; align-items: stretch; }
-        .hero__cta .btn { width: 100%; }
-        section.block { padding: 96px 0 48px; min-height: 0; }
-        footer.closing { padding-top: 96px; min-height: 0; }
-        .row { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 16px; padding: 20px 4px; }
-        .row__meta, .row__date { display: none; }
-        .row__name { font-size: 21px; }
-        .foot-grid { grid-template-columns: 1fr; }
-        .close-row { flex-direction: column; align-items: flex-start; }
+      @media (max-width: 650px) {
+        .wrap { width: calc(100% - 40px); }
+        .hero { padding-top: 48px; }
+        .hero-grid { grid-template-columns: 1fr; align-items: start; }
+        .hero .intro { justify-self: start; padding-bottom: 0; }
+        .lcard { min-height: 520px; padding: 22px 22px 24px; }
+        .field-wrap { min-height: 280px; }
+        .wordmark-sub { display: none; }
       }
       @media (prefers-reduced-motion: reduce) {
-        [data-enter] { animation: none; }
-        .card, .pcard, .fcard, .row, .btn, .arrow, nav.site a::after { transition: none !important; }
-        .pcard:hover, .fcard:hover, .row:hover { transform: none; padding-left: 8px; }
+        .lcard, .plate, .btn-open, .arrow { transition: none !important; }
+        .cardwrap:hover .lcard { transform: none; }
       }
     </style>
-    <noscript><style>nav.site{display:flex} @media (max-width:639px){nav.site{display:flex;flex-wrap:wrap}}</style></noscript>
+    <noscript>
+      <style>
+        .field-fallback { display: grid !important; }
+        .field-fallback[hidden] { display: grid !important; }
+      </style>
+    </noscript>
   </head>
   <body>
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-      <defs>
-        <filter id="liquid" x="-20%" y="-20%" width="140%" height="140%">
-          <feTurbulence id="liquid-turb" type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed="7" result="n" />
-          <feDisplacementMap id="liquid-map" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </defs>
-    </svg>
+    <a class="skip-link" href="#cards">跳到产品卡</a>
 
-    <header class="nav">
-      <div class="wrap">
-        <a class="skip-link" href="#top">跳到内容</a>
-        <a class="brand" href="/">
-          <img src="https://github.com/ShaneLevs.png?size=64" alt="" width="30" height="30" />
-          ShaneLevs
-        </a>
-        <nav class="site" aria-label="主导航">
-          <a href="#products">产品站</a>
-          <a href="#own">我的项目</a>
-          <a href="#forks">Fork 项目</a>
-        </nav>
-        <a class="btn btn--primary" href="https://github.com/ShaneLevs">在 GitHub 找我</a>
-        <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="sheet" aria-label="打开菜单">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-        </button>
+    <header class="top">
+      <div class="wrap top-row">
+        <a class="wordmark" href="/">ShaneLevs</a>
+        <span class="wordmark-sub">Visual studies</span>
+        <div class="top-actions">
+          <a class="gh" href="https://github.com/ShaneLevs">GitHub ↗</a>
+          <button class="motion-toggle" id="motionToggle" type="button" aria-pressed="true">
+            <span class="dot" aria-hidden="true"></span>动效
+          </button>
+        </div>
       </div>
     </header>
-    <div class="sheet" id="sheet">
-      <div class="wrap">
-        <a href="#products">产品站</a>
-        <a href="#own">我的项目</a>
-        <a href="#forks">Fork 项目</a>
-        <a class="btn btn--primary" href="https://github.com/ShaneLevs">在 GitHub 找我</a>
-      </div>
-    </div>
 
-    <main id="top">
-      <section class="hero" aria-label="介绍">
-        <canvas class="ground" id="ground" aria-hidden="true"></canvas>
+    <main>
+      <section class="hero">
         <div class="wrap">
-          <div class="hero__text" data-enter>
-            <h1><span class="liquid" id="liquidWord">我做的桌面工具</span></h1>
-            <p class="hero__lead">两个产品有独立站点，下面是我维护的开源项目和 Fork 的入口。</p>
-            <p class="hero__facts">
-              产品站 <b>2</b> · 自有项目 <b>5</b> · Fork <b>2</b><br />
-              更新截至 2026 年 12 月
-            </p>
+          <div class="hero-grid">
+            <h1>AgentDeck 与 GoodJob</h1>
+            <p class="intro">划过熟悉的标志，看它在表面之下重新浮现。</p>
           </div>
+          <p class="sub">
+            两个桌面产品的入口。每个标志只采样一次，变成 60 × 60 的亮度表，
+            再用四档线宽慢慢拼回来。<span class="mono">One path. A field of light. Four line weights.</span>
+          </p>
 
-          <div class="hero__collage" data-enter="2" aria-hidden="true">
-            <div class="piece piece--shot">
-              <img
-                src="https://shanelevs.github.io/GoodJob/assets/captures/agent-job-light.jpg"
-                alt=""
-                width="960"
-                height="600"
-              />
-            </div>
-            <div class="piece piece--ad">
-              <div class="winbar"><span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="title">AgentDeck · 配置</span></div>
-              <div class="agent-rows">
-                <div class="agent-row"><span class="dot"></span><span class="name">Claude Code</span><span class="meta">已配置</span></div>
-                <div class="agent-row"><span class="dot"></span><span class="name">OpenCode</span><span class="meta">用量同步</span></div>
-                <div class="agent-row"><span class="dot"></span><span class="name">Codex</span><span class="meta">已配置</span></div>
-              </div>
-            </div>
-            <div class="piece piece--term">
-              <div><span class="cmd">$ pi install npm:@shanelevs/<br />pi-memory-auto</span></div>
-              <div><span class="ok">installed</span> · pi-memory-auto</div>
-            </div>
-          </div>
-
-          <div class="hero__cta" data-enter="3">
-            <a class="btn btn--primary" href="https://github.com/ShaneLevs">在 GitHub 找我</a>
-            <p>全部仓库都在 GitHub 主页，按最近更新排序在这里分组。</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="block alt" id="products" aria-labelledby="products-title">
-        <div class="wrap">
-          <div class="sec-head">
-            <p class="kicker">// 01 · products</p>
-            <h2 id="products-title">产品站</h2>
-            <p>两个有独立站点的项目，点开是产品页、文档和下载。</p>
-          </div>
-          <div class="featured">
-            <article class="pcard">
-              <div class="shot bigfrag">
-                <div class="winbar"><span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="title">AgentDeck · ~/.agentdeck/db</span></div>
-                <div class="agent-rows">
-                  <div class="agent-row"><span class="dot"></span><span class="name">Claude Code</span><span class="meta">配置 · 统计</span></div>
-                  <div class="agent-row"><span class="dot"></span><span class="name">OpenCode</span><span class="meta">配置 · 统计</span></div>
-                  <div class="agent-row"><span class="dot"></span><span class="name">Pi</span><span class="meta">配置 · MCP · Skill</span></div>
-                  <div class="agent-row"><span class="dot"></span><span class="name">Codex</span><span class="meta">配置 · 统计</span></div>
+          <div class="cards" id="cards">
+            <div class="cardwrap">
+              <div class="plate" aria-hidden="true"></div>
+              <article
+                class="lcard lcard--dark"
+                tabindex="0"
+                data-field-card
+                data-seed="7"
+                data-line="#fafaf8"
+                data-detect="#4eaeff"
+                data-src="/AgentDeck/icons/logo.png"
+                data-fallback="/AgentDeck/icons/logo.png"
+                aria-label="AgentDeck 产品卡。指针划过或按 Tab 聚焦到卡片时，线场中的亮区会被蓝色检测框标出。"
+              >
+                <div class="card-head">
+                  <canvas class="mini" width="26" height="26" aria-hidden="true"></canvas>
+                  <span class="name">AgentDeck</span>
+                  <span class="scan-hint">Hover to scan</span>
                 </div>
-                <div class="foot">14 个 Agent · 同一份数据两端共用</div>
-              </div>
-              <div class="body">
-                <div class="head">
-                  <span class="icon"><img src="/AgentDeck/icons/logo.png" alt="AgentDeck 图标" width="48" height="48" /></span>
-                  <div>
-                    <h3>AgentDeck</h3>
-                    <span class="tag">桌面应用 · uTools 插件 · JavaScript</span>
+                <div class="field-wrap">
+                  <canvas class="field" aria-hidden="true"></canvas>
+                  <div class="field-fallback" hidden>
+                    <img src="/AgentDeck/icons/logo.png" alt="AgentDeck 图标" width="200" height="200" />
                   </div>
                 </div>
-                <p class="desc">统一管理 14 个 AI Agent 的 API 配置、用量统计、MCP 与 Skill。同一份数据在 macOS、Windows 桌面版和 uTools 插件之间共用。</p>
-                <div class="links">
-                  <a href="/AgentDeck/">打开 AgentDeck 产品站 <span class="arrow" aria-hidden="true">→</span></a>
-                  <a href="https://github.com/ShaneLevs/AgentDeck">GitHub 仓库</a>
+                <p class="card-desc">统一管理 14 个 AI Agent 的 API 配置、用量统计、MCP 与 Skill；macOS、Windows 桌面版与 uTools 插件共用同一份数据。</p>
+                <p class="slogan">一个地方，管好所有 Agent。</p>
+                <div class="card-actions">
+                  <a class="btn-open" href="/AgentDeck/">打开 AgentDeck 产品站 <span class="arrow" aria-hidden="true">→</span></a>
+                  <a class="repo-link" href="https://github.com/ShaneLevs/AgentDeck">GitHub 仓库</a>
                 </div>
-              </div>
-            </article>
+              </article>
+            </div>
 
-            <article class="pcard">
-              <div class="shot">
-                <img
-                  src="https://shanelevs.github.io/GoodJob/assets/captures/card-workflow.jpg"
-                  alt="GoodJob 任务流界面截图，多家公司岗位并行整理"
-                  width="960"
-                  height="600"
-                />
-              </div>
-              <div class="body">
-                <div class="head">
-                  <span class="icon"><img src="/GoodJob/assets/brand/logo-64.png" alt="GoodJob 图标" width="48" height="48" /></span>
-                  <div>
-                    <h3>GoodJob</h3>
-                    <span class="tag">桌面应用 · macOS / Windows · TypeScript</span>
+            <div class="cardwrap">
+              <div class="plate" aria-hidden="true"></div>
+              <article
+                class="lcard lcard--light"
+                tabindex="0"
+                data-field-card
+                data-seed="29"
+                data-line="#202220"
+                data-detect="#267dff"
+                data-src="/icons/goodjob.png"
+                data-fallback="/icons/goodjob.png"
+                aria-label="GoodJob 产品卡。指针划过或按 Tab 聚焦到卡片时，线场中的亮区会被蓝色检测框标出。"
+              >
+                <div class="card-head">
+                  <canvas class="mini" width="26" height="26" aria-hidden="true"></canvas>
+                  <span class="name">GoodJob</span>
+                  <span class="scan-hint">Hover to scan</span>
+                </div>
+                <div class="field-wrap">
+                  <canvas class="field" aria-hidden="true"></canvas>
+                  <div class="field-fallback" hidden>
+                    <img src="/icons/goodjob.png" alt="GoodJob 图标" width="256" height="256" />
                   </div>
                 </div>
-                <p class="desc">本地优先的求职桌面 Agent：简历、岗位投递、模拟面试，浏览器任务在本机执行，数据不离开电脑。</p>
-                <div class="links">
-                  <a href="/GoodJob/">打开 GoodJob 产品站 <span class="arrow" aria-hidden="true">→</span></a>
-                  <a href="https://github.com/ShaneLevs/GoodJob">GitHub 仓库</a>
+                <p class="card-desc">本地优先的求职桌面 Agent：简历、岗位投递、模拟面试与浏览器自动化，数据全部留在电脑上。</p>
+                <p class="slogan">求职的事，留在本机做。</p>
+                <div class="card-actions">
+                  <a class="btn-open" href="/GoodJob/">打开 GoodJob 产品站 <span class="arrow" aria-hidden="true">→</span></a>
+                  <a class="repo-link" href="https://github.com/ShaneLevs/GoodJob">GitHub 仓库</a>
                 </div>
-              </div>
-            </article>
+              </article>
+            </div>
           </div>
-        </div>
-      </section>
 
-      <section class="block" id="own" aria-labelledby="own-title">
-        <div class="wrap">
-          <div class="sec-head">
-            <p class="kicker">// 02 · own</p>
-            <h2 id="own-title">我的项目</h2>
-            <p>我自己维护、近半年有更新的项目，按最近更新排。</p>
-          </div>
-          <div class="rows">
-            <a class="row" href="https://github.com/ShaneLevs/LANTransfer" aria-label="打开 LANTransfer 的 GitHub 仓库">
-              <span class="row__idx">01</span>
-              <span><span class="row__name">LANTransfer</span><span class="row__desc">局域网内传文件和剪贴板，不经过云端。</span></span>
-              <span class="row__meta">uTools 插件 · TypeScript</span>
-              <span class="row__date">2026 年 12 月</span>
-              <span class="row__go">GitHub <span class="arrow" aria-hidden="true">↗</span></span>
-            </a>
-            <a class="row" href="https://github.com/ShaneLevs/pi-memory-auto" aria-label="打开 pi-memory-auto 的 GitHub 仓库">
-              <span class="row__idx">02</span>
-              <span><span class="row__name">pi-memory-auto</span><span class="row__desc">给 pi 加两层 Markdown 记忆（全局与项目），按关键词找回，按轮自动提取合并。</span></span>
-              <span class="row__meta">pi 扩展 · TypeScript</span>
-              <span class="row__date">2026 年 12 月</span>
-              <span class="row__go">GitHub <span class="arrow" aria-hidden="true">↗</span></span>
-            </a>
-            <a class="row" href="https://github.com/ShaneLevs/pi-rename" aria-label="打开 pi-rename 的 GitHub 仓库">
-              <span class="row__idx">03</span>
-              <span><span class="row__name">pi-rename</span><span class="row__desc">pi 会话走完首轮自动起名，/rename 从最近五轮对话里改名，并同步终端标签页标题。</span></span>
-              <span class="row__meta">pi 扩展 · TypeScript</span>
-              <span class="row__date">2026 年 12 月</span>
-              <span class="row__go">GitHub <span class="arrow" aria-hidden="true">↗</span></span>
-            </a>
-            <a class="row" href="https://github.com/ShaneLevs/statusline" aria-label="打开 statusline 的 GitHub 仓库">
-              <span class="row__idx">04</span>
-              <span><span class="row__name">statusline</span><span class="row__desc">Claude Code 多行状态栏，可显示模型、上下文、用量、Git 与输出速度。</span></span>
-              <span class="row__meta">Claude Code · TypeScript</span>
-              <span class="row__date">2026 年 10 月</span>
-              <span class="row__go">GitHub <span class="arrow" aria-hidden="true">↗</span></span>
-            </a>
-            <a class="row" href="https://github.com/ShaneLevs/pi-double-escape-clear" aria-label="打开 pi-double-escape-clear 的 GitHub 仓库">
-              <span class="row__idx">05</span>
-              <span><span class="row__name">pi-double-escape-clear</span><span class="row__desc">pi 编辑器连按两次 Esc 清空，/restore 找回清掉的内容。</span></span>
-              <span class="row__meta">pi 扩展 · TypeScript</span>
-              <span class="row__date">2026 年 10 月</span>
-              <span class="row__go">GitHub <span class="arrow" aria-hidden="true">↗</span></span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <section class="block alt" id="forks" aria-labelledby="forks-title">
-        <div class="wrap">
-          <div class="sec-head">
-            <p class="kicker">// 03 · forks</p>
-            <h2 id="forks-title">Fork 项目</h2>
-            <p>Fork 自别人的仓库，归属和上游更新在卡片里注明。</p>
-          </div>
-          <div class="forks">
-            <article class="fcard">
-              <div class="head">
-                <span class="icon" aria-hidden="true">◍</span>
-                <div>
-                  <h3>oh-my-tab</h3>
-                  <p class="upstream">fork of trynewthin/oh-my-tab</p>
-                </div>
-                <span class="badge">Fork</span>
-              </div>
-              <p class="desc">新标签页与书签管理工具：可恢复的拖拽网格、文件夹、多选整理、搜索联想、点阵与粒子交互。Chrome 与 Edge 可用，这份 Fork 附带在线演示。</p>
-              <dl>
-                <div><dt>类型</dt><dd>浏览器扩展 · TypeScript</dd></div>
-                <div><dt>上游原作</dt><dd><a href="https://github.com/trynewthin/oh-my-tab">github.com/trynewthin/oh-my-tab</a></dd></div>
-                <div><dt>最近同步</dt><dd>2026 年 12 月</dd></div>
-              </dl>
-              <div class="links">
-                <a href="https://ohmytab.vercel.app">打开在线演示 <span class="arrow" aria-hidden="true">→</span></a>
-                <a href="https://github.com/ShaneLevs/oh-my-tab">我的 Fork</a>
-              </div>
-            </article>
-
-            <article class="fcard">
-              <div class="head">
-                <span class="icon" aria-hidden="true">∿</span>
-                <div>
-                  <h3>type4me</h3>
-                  <p class="upstream">fork of joewongjc/type4me</p>
-                </div>
-                <span class="badge">Fork</span>
-              </div>
-              <p class="desc">macOS 语音输入工具：实时识别、大模型润色文本、录音全本地存储。这份 Fork 与上游同步，功能以上游版本为准。</p>
-              <dl>
-                <div><dt>类型</dt><dd>macOS 应用 · Swift</dd></div>
-                <div><dt>上游原作</dt><dd><a href="https://github.com/joewongjc/type4me">github.com/joewongjc/type4me</a></dd></div>
-                <div><dt>最近同步</dt><dd>2026 年 12 月</dd></div>
-              </dl>
-              <div class="links">
-                <a href="https://github.com/ShaneLevs/type4me">我的 Fork <span class="arrow" aria-hidden="true">→</span></a>
-                <a href="https://github.com/joewongjc/type4me">上游仓库</a>
-              </div>
-            </article>
+          <div class="status-strip" aria-label="线场状态">
+            <span class="item"><span class="dot" aria-hidden="true"></span>标志已采样 · 60 × 60 亮度表</span>
+            <span class="item"><span class="dot" aria-hidden="true"></span>动效可暂停</span>
+            <span class="item"><span class="dot" aria-hidden="true"></span>划过卡片时，线条散开再回到网格</span>
           </div>
         </div>
       </section>
@@ -570,147 +296,627 @@
 
     <footer class="closing">
       <div class="wrap">
-        <div class="close-row">
-          <p class="close-word">ShaneLevs</p>
-          <div class="close-side">
-            <p>全部仓库都在 GitHub 主页，近半年的更新都在上面了。</p>
-            <a class="btn btn--primary" href="https://github.com/ShaneLevs">在 GitHub 找我</a>
-          </div>
-        </div>
-        <div class="foot-grid">
-          <div>
-            <h3>关于</h3>
-            <p class="about">做桌面工具和 AI Agent 配套软件。这个页面更到 2026 年 12 月。</p>
-          </div>
-          <div>
-            <h3>产品站</h3>
-            <ul>
-              <li><a href="/AgentDeck/">AgentDeck</a></li>
-              <li><a href="/GoodJob/">GoodJob</a></li>
-            </ul>
-          </div>
-          <div>
-            <h3>项目</h3>
-            <ul>
-              <li><a href="#own">我的项目</a></li>
-              <li><a href="#forks">Fork 项目</a></li>
-            </ul>
-          </div>
-          <div>
-            <h3>GitHub</h3>
-            <ul>
-              <li><a href="https://github.com/ShaneLevs">GitHub 主页</a></li>
-            </ul>
-          </div>
+        <p class="close-line">两个产品，一场线场，四档线宽。</p>
+        <div class="foot-links">
+          <a href="/AgentDeck/">AgentDeck 产品站</a>
+          <a href="/GoodJob/">GoodJob 产品站</a>
+          <a href="https://github.com/ShaneLevs">GitHub 主页 ↗</a>
         </div>
         <div class="legal">
           <span>© 2026 Shane</span>
           <span>产品名与图标为各自权利人的商标</span>
-          <span class="right"><a href="#top">回到顶部 ↑</a></span>
+          <span class="right"><a href="#" id="toTop">回到顶部 ↑</a></span>
         </div>
       </div>
     </footer>
 
     <script>
       ;(function () {
-        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        'use strict'
+        var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)')
+        var motionOn = !REDUCED.matches
+        var toggle = document.getElementById('motionToggle')
+        function syncToggle() {
+          if (toggle) toggle.setAttribute('aria-pressed', String(motionOn))
+        }
+        syncToggle()
 
-        /* mobile menu */
-        var toggle = document.querySelector('.nav__toggle')
-        var sheet = document.getElementById('sheet')
-        if (toggle && sheet) {
-          toggle.addEventListener('click', function () {
-            var open = sheet.classList.toggle('open')
-            toggle.setAttribute('aria-expanded', String(open))
-            toggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单')
-          })
-          sheet.addEventListener('click', function (e) {
-            if (e.target.closest('a')) {
-              sheet.classList.remove('open')
-              toggle.setAttribute('aria-expanded', 'false')
+        /* ---------- shared value-noise table (xorshift, seed 7319) ---------- */
+        var NOISE_N = 128
+        var noiseTable = new Float32Array(NOISE_N * NOISE_N)
+        ;(function initNoise() {
+          var state = 7319 >>> 0
+          for (var i = 0; i < noiseTable.length; i++) {
+            state ^= state << 13
+            state ^= state >>> 17
+            state ^= state << 5
+            state >>>= 0
+            noiseTable[i] = (state / 4294967295) * 2 - 1
+          }
+        })()
+        function smooth(t) { return t * t * (3 - 2 * t) }
+        function valueNoise(x, y) {
+          var xi = Math.floor(x), yi = Math.floor(y)
+          var xf = x - xi, yf = y - yi
+          var x0 = ((xi % NOISE_N) + NOISE_N) % NOISE_N
+          var y0 = ((yi % NOISE_N) + NOISE_N) % NOISE_N
+          var x1 = (x0 + 1) % NOISE_N
+          var y1 = (y0 + 1) % NOISE_N
+          var u = smooth(xf), v = smooth(yf)
+          var a = noiseTable[y0 * NOISE_N + x0]
+          var b = noiseTable[y0 * NOISE_N + x1]
+          var c = noiseTable[y1 * NOISE_N + x0]
+          var d = noiseTable[y1 * NOISE_N + x1]
+          return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
+        }
+
+        /* ---------- sample a logo ONCE into a 60x60 luminance field ---------- */
+        function sampleField(img) {
+          var S = 300
+          var c = document.createElement('canvas')
+          c.width = S; c.height = S
+          var ctx = c.getContext('2d')
+          ctx.fillStyle = '#000'
+          ctx.fillRect(0, 0, S, S)
+          var fit = Math.min(S / img.naturalWidth, S / img.naturalHeight) * 0.86
+          var w = img.naturalWidth * fit, h = img.naturalHeight * fit
+          ctx.drawImage(img, (S - w) / 2, (S - h) / 2, w, h)
+          var data = ctx.getImageData(0, 0, S, S).data
+          var field = new Float32Array(3600)
+          var cell = S / 60
+          for (var gy = 0; gy < 60; gy++) {
+            for (var gx = 0; gx < 60; gx++) {
+              var sum = 0
+              var y0 = Math.floor(gy * cell), x0 = Math.floor(gx * cell)
+              for (var dy = 0; dy < 5; dy++) {
+                for (var dx = 0; dx < 5; dx++) {
+                  var px = x0 + dx, py = y0 + dy
+                  if (px >= S || py >= S) continue
+                  var o = (py * S + px) * 4
+                  sum += (0.2126 * data[o] + 0.7152 * data[o + 1] + 0.0722 * data[o + 2]) / 255
+                }
+              }
+              field[gy * 60 + gx] = sum / 25
             }
+          }
+          c.width = 0; c.height = 0
+          return field
+        }
+
+        var TIER_W = [0.38, 1.12, 2.28, 3.8]
+        var TIER_A = [0.15, 0.64, 0.93, 1]
+
+        function FieldCard(root) {
+          this.root = root
+          this.canvas = root.querySelector('canvas.field')
+          this.ctx = this.canvas.getContext('2d')
+          this.mini = root.querySelector('canvas.mini')
+          this.fallback = root.querySelector('.field-fallback')
+          this.seed = parseFloat(root.getAttribute('data-seed')) || 0
+          this.lineColor = root.getAttribute('data-line') || '#202220'
+          this.detectColor = root.getAttribute('data-detect') || '#267dff'
+          this.field = null
+          this.w = 0; this.h = 0; this.dpr = 1
+          this.dx = new Float32Array(1800)
+          this.dy = new Float32Array(1800)
+          this.vx = new Float32Array(1800)
+          this.vy = new Float32Array(1800)
+          this.pulse = 0
+          this.pointer = { x: -9999, y: -9999, inside: false, lastX: 0, lastY: 0, anchorX: 0, anchorY: 0 }
+          this.focused = false
+          this.visible = false
+          this.running = false
+          this.raf = 0
+          this.lastT = 0
+          this.t = 0
+          this.lastScan = 0
+          this.scanAcc = new Float32Array(3600)
+          this.boxes = []
+          for (var i = 0; i < 3; i++) {
+            this.boxes.push({ x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, alpha: 0, on: false })
+          }
+          this._bind()
+        }
+
+        FieldCard.prototype._bind = function () {
+          var self = this
+          this.root.addEventListener('pointermove', function (e) { self._onMove(e) })
+          this.root.addEventListener('pointerdown', function (e) { self._onMove(e) })
+          this.root.addEventListener('pointerenter', function (e) {
+            self.pointer.inside = true
+            self._onMove(e, true)
           })
-          document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && sheet.classList.contains('open')) {
-              sheet.classList.remove('open')
-              toggle.setAttribute('aria-expanded', 'false')
-              toggle.focus()
+          this.root.addEventListener('pointerleave', function () {
+            self.pointer.inside = false
+            self._maybeHideBoxes()
+          })
+          this.root.addEventListener('focusin', function () {
+            self.focused = true
+            self._scan(true)
+          })
+          this.root.addEventListener('focusout', function () {
+            self.focused = false
+            self._maybeHideBoxes()
+          })
+          new IntersectionObserver(function (es) {
+            self.visible = es[0].isIntersecting
+            self._syncLoop()
+          }).observe(this.root)
+          new ResizeObserver(function () { self._resize() }).observe(this.canvas.parentElement)
+          var mq = window.matchMedia('(resolution: ' + window.devicePixelRatio + 'dppx)')
+          this._mq = mq
+          this._mqHandler = function () {
+            self._rebindMq()
+            self._resize()
+          }
+          if (mq.addEventListener) mq.addEventListener('change', this._mqHandler)
+        }
+
+        FieldCard.prototype._rebindMq = function () {
+          if (this._mq && this._mq.removeEventListener) this._mq.removeEventListener('change', this._mqHandler)
+          var mq = window.matchMedia('(resolution: ' + window.devicePixelRatio + 'dppx)')
+          this._mq = mq
+          var self = this
+          this._mqHandler = function () { self._rebindMq(); self._resize() }
+          if (mq.addEventListener) mq.addEventListener('change', this._mqHandler)
+        }
+
+        FieldCard.prototype._onMove = function (e, forcePulse) {
+          var rect = this.canvas.getBoundingClientRect()
+          var x = e.clientX - rect.left
+          var y = e.clientY - rect.top
+          var p = this.pointer
+          var moved = Math.hypot(x - p.anchorX, y - p.anchorY)
+          if (forcePulse || moved > 1.5) {
+            this.pulse = 1
+            p.anchorX = x; p.anchorY = y
+          }
+          p.x = x; p.y = y; p.lastX = x; p.lastY = y
+          if (!this.focused) this._maybeScan()
+        }
+
+        FieldCard.prototype._wantBoxes = function () {
+          return (this.pointer.inside || this.focused) && !!this.field
+        }
+
+        FieldCard.prototype._maybeHideBoxes = function () {
+          if (!this._wantBoxes()) {
+            for (var i = 0; i < this.boxes.length; i++) this.boxes[i].on = false
+          }
+        }
+
+        FieldCard.prototype._maybeScan = function () {
+          var now = performance.now()
+          if (this._wantBoxes() && (motionOn ? now - this.lastScan >= 100 : now - this.lastScan >= 100)) {
+            this._scan(false)
+          }
+        }
+
+        FieldCard.prototype._layout = function () {
+          var side = Math.min(this.w * 0.88, this.h * 0.96)
+          return {
+            side: side,
+            x0: (this.w - side) / 2,
+            y0: (this.h - side) / 2,
+            cell: side / 60,
+          }
+        }
+
+        FieldCard.prototype._adjLum = function (col, segRow, t) {
+          var lum = (this.field[(segRow * 2) * 60 + col] + this.field[(segRow * 2 + 1) * 60 + col]) / 2
+          var n = valueNoise(col * 0.15 + this.seed, segRow * 0.16 - t * 0.17)
+          return lum * 0.94 + n * 0.12 * (0.25 + lum * 0.75)
+        }
+
+        FieldCard.prototype._tierOf = function (v) {
+          return v < 0.12 ? 0 : v < 0.42 ? 1 : v < 0.89 ? 2 : 3
+        }
+
+        FieldCard.prototype._stepPhysics = function (dt) {
+          var L = this._layout()
+          var R = L.side / 4
+          var p = this.pointer
+          if (this.pulse > 0.003 && p.inside) {
+            var px = p.x, py = p.y
+            for (var row = 0; row < 30; row++) {
+              for (var col = 0; col < 60; col++) {
+                var idx = row * 60 + col
+                var sx = L.x0 + (col + 0.5) * L.cell + this.dx[idx]
+                var sy = L.y0 + (row + 0.5) * (L.side / 30) + this.dy[idx] * 0.58
+                var ddx = sx - px, ddy = sy - py
+                var d = Math.sqrt(ddx * ddx + ddy * ddy)
+                if (d >= R || d < 0.01) continue
+                var fall = 1 - d / R
+                fall *= fall
+                var mag = fall * this.pulse * 25 * dt * 3.0
+                this.vx[idx] += (ddx / d) * mag
+                this.vy[idx] += (ddy / d) * 0.58 * mag
+              }
             }
+          }
+          var remaining = dt
+          while (remaining > 0) {
+            var h = Math.min(remaining, 1 / 30)
+            for (var i = 0; i < 1800; i++) {
+              var ax = -145 * this.dx[i] - 19 * this.vx[i]
+              var ay = -145 * this.dy[i] - 19 * this.vy[i]
+              this.vx[i] += ax * h
+              this.vy[i] += ay * h
+              this.dx[i] += this.vx[i] * h
+              this.dy[i] += this.vy[i] * h
+            }
+            remaining -= h
+          }
+          this.pulse *= Math.exp(-dt * 5.5)
+          if (this.pulse < 0.001) this.pulse = 0
+        }
+
+        FieldCard.prototype._stepBoxes = function (dt) {
+          var remaining = dt
+          while (remaining > 0) {
+            var h = Math.min(remaining, 1 / 120)
+            for (var i = 0; i < this.boxes.length; i++) {
+              var b = this.boxes[i]
+              var ax = 144 * (b.tx - b.x) - 24 * b.vx
+              var ay = 144 * (b.ty - b.y) - 24 * b.vy
+              b.vx += ax * h; b.vy += ay * h
+              b.x += b.vx * h; b.y += b.vy * h
+            }
+            remaining -= h
+          }
+          var fade = 1 - Math.exp(-dt * 16)
+          for (var j = 0; j < this.boxes.length; j++) {
+            var bb = this.boxes[j]
+            var goal = bb.on ? 1 : 0
+            bb.alpha += (goal - bb.alpha) * fade
+            if (!bb.on && bb.alpha < 0.04) bb.alpha = 0
+          }
+        }
+
+        FieldCard.prototype._scan = function (force) {
+          if (!this.field) return
+          var now = performance.now()
+          if (!force && now - this.lastScan < 100) return
+          this.lastScan = now
+          var L = this._layout()
+          var work = this.scanAcc
+          work.fill(0)
+          var segH = L.side / 30
+          for (var row = 0; row < 30; row++) {
+            for (var col = 0; col < 60; col++) {
+              var idx = row * 60 + col
+              var lum = this._adjLum(col, row, this.t)
+              if (lum <= 0) continue
+              var bx = L.x0 + (col + 0.5) * L.cell + this.dx[idx]
+              var by = L.y0 + (row + 0.5) * segH + this.dy[idx] * 0.58
+              var gx = (bx - L.x0) / L.cell - 0.5
+              var gy = (by - L.y0) / L.cell - 0.5
+              for (var rr = 0; rr < 2; rr++) {
+                var yy = gy + rr
+                var x0 = Math.floor(gx), y0 = Math.floor(yy)
+                var fx = gx - x0, fy = yy - y0
+                for (var dy2 = 0; dy2 <= 1; dy2++) {
+                  for (var dx2 = 0; dx2 <= 1; dx2++) {
+                    var cx = x0 + dx2, cy = y0 + dy2
+                    if (cx < 0 || cy < 0 || cx > 59 || cy > 59) continue
+                    var wgt = (dx2 ? fx : 1 - fx) * (dy2 ? fy : 1 - fy)
+                    work[cy * 60 + cx] += lum * 0.5 * wgt
+                  }
+                }
+              }
+            }
+          }
+          var integral = new Float32Array(61 * 61)
+          for (var y = 0; y < 60; y++) {
+            var rowSum = 0
+            for (var x = 0; x < 60; x++) {
+              rowSum += work[y * 60 + x]
+              integral[(y + 1) * 61 + (x + 1)] = integral[y * 61 + (x + 1)] + rowSum
+            }
+          }
+          function win(cx, cy) {
+            var x0 = cx - 3, y0 = cy - 3, x1 = cx + 4, y1 = cy + 4
+            var s = integral[y1 * 61 + x1] - integral[y0 * 61 + x1] - integral[y1 * 61 + x0] + integral[y0 * 61 + x0]
+            return s / 49
+          }
+          var best = 0
+          var cands = []
+          for (var cy2 = 3; cy2 < 57; cy2++) {
+            for (var cx2 = 3; cx2 < 57; cx2++) {
+              var score = win(cx2, cy2)
+              if (score > best) best = score
+              cands.push({ x: cx2, y: cy2, s: score })
+            }
+          }
+          if (best < 0.04) {
+            for (var bi = 0; bi < this.boxes.length; bi++) this.boxes[bi].on = false
+            return
+          }
+          var prev = this.boxes.filter(function (b) { return b.alpha > 0.05 })
+          cands.forEach(function (c) {
+            var bonus = 0
+            prev.forEach(function (b) {
+              var ddx = c.x - (b.x + 4), ddy = c.y - (b.y + 4)
+              bonus = Math.max(bonus, 0.025 * Math.exp(-(ddx * ddx + ddy * ddy) / 128))
+            })
+            c.s += bonus * best
+          })
+          cands.sort(function (a, b) { return b.s - a.s })
+          function pick(minDist) {
+            var chosen = []
+            for (var i = 0; i < cands.length && chosen.length < 3; i++) {
+              var c = cands[i]
+              if (c.s < best * 0.48) break
+              var ok = true
+              for (var j = 0; j < chosen.length; j++) {
+                if (Math.hypot(c.x - chosen[j].x, c.y - chosen[j].y) < minDist) { ok = false; break }
+              }
+              if (ok) chosen.push(c)
+            }
+            return chosen
+          }
+          var targets = pick(16)
+          if (targets.length < 2) targets = pick(12)
+          var usedSlots = {}
+          var self = this
+          targets.forEach(function (tg) {
+            var bestSlot = -1, bestDist = 1e9
+            self.boxes.forEach(function (b, si) {
+              if (usedSlots[si]) return
+              var d = Math.hypot(tg.x - 4 - b.x, tg.y - 4 - b.y)
+              if (d < bestDist) { bestDist = d; bestSlot = si }
+            })
+            if (bestSlot < 0) return
+            var slot = self.boxes[bestSlot]
+            if (!(slot.alpha > 0.05) || bestDist > 12) {
+              slot.x = tg.x - 4; slot.y = tg.y - 4; slot.vx = 0; slot.vy = 0
+            }
+            slot.tx = tg.x - 4; slot.ty = tg.y - 4; slot.on = true
+            usedSlots[bestSlot] = true
+          })
+          this.boxes.forEach(function (b, si) {
+            if (!usedSlots[si]) b.on = false
           })
         }
 
-        /* hero ground canvas: faint grid + drifting glow crosses (the one effect) */
-        var canvas = document.getElementById('ground')
-        if (canvas && canvas.getContext) {
-          var ctx = canvas.getContext('2d')
-          var W = 0, H = 0, raf = 0, running = false, t0 = performance.now()
-          function resize() {
-            var r = canvas.parentElement.getBoundingClientRect()
-            var dpr = Math.min(window.devicePixelRatio || 1, 1.5)
-            W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height))
-            canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr)
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-            draw(0)
-          }
-          function draw(now) {
-            var t = now * 0.001
-            ctx.clearRect(0, 0, W, H)
-            var g = ctx.createRadialGradient(W * 0.82, H * 0.12, 0, W * 0.82, H * 0.12, Math.max(W, H) * 0.75)
-            g.addColorStop(0, 'rgba(159,199,184,0.16)')
-            g.addColorStop(0.5, 'rgba(159,199,184,0.05)')
-            g.addColorStop(1, 'rgba(159,199,184,0)')
-            ctx.fillStyle = g
-            ctx.fillRect(0, 0, W, H)
-            var step = 56
-            var off = (t * 6) % step
-            ctx.strokeStyle = 'rgba(227,226,218,0.055)'
+        FieldCard.prototype._drawBoxes = function (L) {
+          var act = this.boxes.filter(function (b) { return b.alpha > 0.04 })
+          if (!act.length) return
+          var ctx = this.ctx
+          var color = this.detectColor
+          if (act.length > 1) {
+            ctx.save()
             ctx.lineWidth = 1
-            ctx.beginPath()
-            for (var x = -off; x < W; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, H) }
-            for (var y = -off * 0.6; y < H; y += step) { ctx.moveTo(0, y); ctx.lineTo(W, y) }
-            ctx.stroke()
-            ctx.strokeStyle = 'rgba(159,199,184,0.35)'
-            for (var i = 0; i < 7; i++) {
-              var px = ((i * 137.5 + t * (8 + i * 2)) % (W + 80)) - 40
-              var py = (H * (0.16 + 0.11 * i) + Math.sin(t * 0.7 + i * 1.7) * 14)
+            for (var i = 0; i < act.length - 1; i++) {
+              var a = act[i], b = act[i + 1]
+              ctx.strokeStyle = hexA(color, Math.min(a.alpha, b.alpha) * 0.45)
               ctx.beginPath()
-              ctx.moveTo(px - 6, py); ctx.lineTo(px + 6, py)
-              ctx.moveTo(px, py - 6); ctx.lineTo(px, py + 6)
+              ctx.moveTo(L.x0 + (a.x + 4.5) * L.cell, L.y0 + (a.y + 4.5) * L.cell)
+              ctx.lineTo(L.x0 + (b.x + 4.5) * L.cell, L.y0 + (b.y + 4.5) * L.cell)
+              ctx.stroke()
+            }
+            ctx.restore()
+          }
+          act.forEach(function (b) {
+            var bx = L.x0 + b.x * L.cell
+            var by = L.y0 + b.y * L.cell
+            var bw = 9 * L.cell
+            ctx.save()
+            ctx.globalAlpha = b.alpha
+            ctx.fillStyle = hexA(color, 0.08)
+            ctx.fillRect(bx, by, bw, bw)
+            ctx.strokeStyle = color
+            ctx.lineWidth = 1.5
+            ctx.strokeRect(bx, by, bw, bw)
+            var t = 9
+            ctx.lineWidth = 2.5
+            ctx.beginPath()
+            ctx.moveTo(bx, by + t); ctx.lineTo(bx, by); ctx.lineTo(bx + t, by)
+            ctx.moveTo(bx + bw - t, by); ctx.lineTo(bx + bw, by); ctx.lineTo(bx + bw, by + t)
+            ctx.moveTo(bx + bw, by + bw - t); ctx.lineTo(bx + bw, by + bw); ctx.lineTo(bx + bw - t, by + bw)
+            ctx.moveTo(bx + t, by + bw); ctx.lineTo(bx, by + bw); ctx.lineTo(bx, by + bw - t)
+            ctx.stroke()
+            ctx.fillStyle = color
+            ctx.font = '10px ui-monospace, Menlo, Consolas, monospace'
+            ctx.textAlign = 'left'
+            ctx.fillText('x' + Math.round(b.x) + ' y' + Math.round(b.y), bx, Math.max(12, by - 6))
+            ctx.restore()
+          })
+        }
+
+        function hexA(hex, a) {
+          var n = parseInt(hex.slice(1), 16)
+          return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'
+        }
+
+        FieldCard.prototype._draw = function () {
+          if (!this.field || this.w < 10 || this.h < 10) return
+          var ctx = this.ctx
+          var L = this._layout()
+          var segH = L.side / 30
+          var cell = L.cell
+          ctx.clearRect(0, 0, this.w, this.h)
+          ctx.lineCap = 'butt'
+          var tiers = [[], [], [], []]
+          this._segPx = this._segPx || new Float32Array(1800 * 3)
+          for (var row = 0; row < 30; row++) {
+            for (var col = 0; col < 60; col++) {
+              var idx = row * 60 + col
+              var tier = this._tierOf(this._adjLum(col, row, this.t))
+              var x = L.x0 + (col + 0.5) * cell + this.dx[idx]
+              var y = L.y0 + row * segH + this.dy[idx] * 0.58
+              tiers[tier].push(idx)
+              var o = idx * 3
+              this._segPx[o] = x
+              this._segPx[o + 1] = y
+              this._segPx[o + 2] = y + Math.max(1, segH - 0.7)
+            }
+          }
+          for (var t2 = 0; t2 < 4; t2++) {
+            var list = tiers[t2]
+            if (!list.length) continue
+            ctx.strokeStyle = hexA(this.lineColor, TIER_A[t2])
+            ctx.lineWidth = Math.max(0.4, TIER_W[t2] * (cell / 5.25))
+            ctx.beginPath()
+            for (var k = 0; k < list.length; k++) {
+              var oo = list[k] * 3
+              ctx.moveTo(this._segPx[oo], this._segPx[oo + 1])
+              ctx.lineTo(this._segPx[oo], this._segPx[oo + 2])
+            }
+            ctx.stroke()
+          }
+          if (this._wantBoxes()) this._drawBoxes(L)
+        }
+
+        FieldCard.prototype._drawMini = function () {
+          if (!this.field || !this.mini) return
+          var S = 26 * this.dpr
+          if (this.mini.width !== S) { this.mini.width = S; this.mini.height = S }
+          var ctx = this.mini.getContext('2d')
+          ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
+          ctx.clearRect(0, 0, 26, 26)
+          ctx.lineCap = 'butt'
+          var cols = 15, rows = 15
+          var cw = 26 / cols, ch = 26 / rows
+          for (var gy = 0; gy < rows; gy++) {
+            for (var gx = 0; gx < cols; gx++) {
+              var sum = 0, n = 0
+              for (var dy = 0; dy < 4; dy++) {
+                for (var dx = 0; dx < 4; dx++) {
+                  sum += this.field[(gy * 4 + dy) * 60 + gx * 4 + dx]
+                  n++
+                }
+              }
+              var lum = sum / n
+              var tier = this._tierOf(lum * 0.94)
+              ctx.strokeStyle = hexA(this.lineColor, TIER_A[tier])
+              ctx.lineWidth = Math.max(0.35, TIER_W[tier] * (cw / 5.25))
+              ctx.beginPath()
+              ctx.moveTo((gx + 0.5) * cw, gy * ch + 0.4)
+              ctx.lineTo((gx + 0.5) * cw, (gy + 1) * ch - 0.4)
               ctx.stroke()
             }
           }
-          function loop(now) {
-            if (!running) return
-            draw(now - t0)
-            raf = requestAnimationFrame(loop)
+        }
+
+        FieldCard.prototype._resize = function () {
+          var host = this.canvas.parentElement
+          var rect = host.getBoundingClientRect()
+          this.w = Math.max(1, Math.round(rect.width))
+          this.h = Math.max(1, Math.round(rect.height))
+          this.dpr = window.devicePixelRatio || 1
+          var bw = Math.round(this.w * this.dpr)
+          var bh = Math.round(this.h * this.dpr)
+          if (this.canvas.width !== bw || this.canvas.height !== bh) {
+            this.canvas.width = bw
+            this.canvas.height = bh
           }
-          function start() { if (!running) { running = true; raf = requestAnimationFrame(loop) } }
-          function stop() { running = false; cancelAnimationFrame(raf) }
-          resize()
-          window.addEventListener('resize', resize)
-          if (reduced) { draw(0) } else {
-            if ('IntersectionObserver' in window) {
-              new IntersectionObserver(function (es) { es[0].isIntersecting ? start() : stop() }).observe(canvas)
-            } else { start() }
+          this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
+          if (this.field) {
+            this._drawMini()
+            if (!this.running) this._draw()
           }
         }
 
-        /* liquid type on the h1 (dealt moment): displacement ripples under the pointer, then settles */
-        var word = document.getElementById('liquidWord')
-        var map = document.getElementById('liquid-map')
-        if (word && map && !reduced && window.matchMedia('(pointer: fine)').matches) {
-          var scale = 0, target = 0, rafL = 0
-          function tick() {
-            scale += (target - scale) * 0.14
-            if (Math.abs(target - scale) < 0.05 && target === 0) { scale = 0; map.setAttribute('scale', '0'); word.style.filter = ''; rafL = 0; return }
-            map.setAttribute('scale', scale.toFixed(1))
-            word.style.filter = 'url(#liquid)'
-            rafL = requestAnimationFrame(tick)
+        FieldCard.prototype._loop = function (now) {
+          if (!this.running) return
+          var dt = Math.min(0.05, (now - this.lastT) / 1000 || 0.016)
+          this.lastT = now
+          this.t += dt
+          this._stepPhysics(dt)
+          if (this._wantBoxes()) this._maybeScan()
+          this._stepBoxes(dt)
+          this._draw()
+          this.raf = requestAnimationFrame(this._loopBind)
+        }
+
+        FieldCard.prototype._syncLoop = function () {
+          var shouldRun = motionOn && this.visible && this.field && !document.hidden
+          if (shouldRun && !this.running) {
+            this.running = true
+            this.lastT = performance.now()
+            this._loopBind = this._loop.bind(this)
+            this.raf = requestAnimationFrame(this._loopBind)
+          } else if (!shouldRun && this.running) {
+            this.running = false
+            cancelAnimationFrame(this.raf)
+            this.lastT = 0
+            if (this.field) this._draw()
           }
-          function kick() { target = 16; if (!rafL) rafL = requestAnimationFrame(tick) }
-          word.addEventListener('pointerenter', kick)
-          word.addEventListener('pointermove', kick)
-          word.addEventListener('pointerleave', function () { target = 0; if (!rafL) rafL = requestAnimationFrame(tick) })
+        }
+
+        FieldCard.prototype.setMotion = function () {
+          this.t = 0
+          this.dx.fill(0); this.dy.fill(0); this.vx.fill(0); this.vy.fill(0)
+          this.pulse = 0
+          this._syncLoop()
+          if (!motionOn && this.field) {
+            this._maybeHideBoxes()
+            if (this._wantBoxes()) this._scan(true)
+            this._draw()
+          }
+        }
+
+        FieldCard.prototype.load = function () {
+          var self = this
+          var src = this.root.getAttribute('data-src')
+          var img = new Image()
+          img.onload = function () {
+            try {
+              self.field = sampleField(img)
+            } catch (err) {
+              self._fail()
+              return
+            }
+            self._resize()
+            self._drawMini()
+            self._syncLoop()
+            if (!motionOn) self._draw()
+          }
+          img.onerror = function () { self._fail() }
+          img.src = src
+        }
+
+        FieldCard.prototype._fail = function () {
+          if (this.fallback) this.fallback.hidden = false
+          this.field = null
+        }
+
+        if (!window.CanvasRenderingContext2D || typeof Path2D === 'undefined') {
+          document.querySelectorAll('[data-field-card]').forEach(function (root) {
+            var fb = root.querySelector('.field-fallback')
+            if (fb) fb.hidden = false
+          })
+        } else {
+          var cards = []
+          document.querySelectorAll('[data-field-card]').forEach(function (root) {
+            var card = new FieldCard(root)
+            cards.push(card)
+            card.load()
+          })
+          document.addEventListener('visibilitychange', function () {
+            cards.forEach(function (c) { c._syncLoop() })
+          })
+          if (toggle) {
+            toggle.addEventListener('click', function () {
+              motionOn = !motionOn
+              syncToggle()
+              cards.forEach(function (c) { c.setMotion() })
+            })
+          }
+          REDUCED.addEventListener && REDUCED.addEventListener('change', function (e) {
+            motionOn = !e.matches
+            syncToggle()
+            cards.forEach(function (c) { c.setMotion() })
+          })
+        }
+
+        var toTop = document.getElementById('toTop')
+        if (toTop) {
+          toTop.addEventListener('click', function (e) {
+            e.preventDefault()
+            window.scrollTo({ top: 0, behavior: REDUCED.matches ? 'auto' : 'smooth' })
+          })
         }
       })()
     </script>
