@@ -1,348 +1,566 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-type="software" data-radius="sharp" data-buttons="solid">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ShaneLevs · Shane 的项目主页</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ShaneLevs · 我做的桌面工具与开源项目</title>
     <meta
       name="description"
-      content="ShaneLevs（Shane）的个人主页：AgentDeck、GoodJob 等桌面工具与 AI Agent 配套软件，含全部公开仓库入口。"
+      content="ShaneLevs（Shane）的项目主页：AgentDeck 与 GoodJob 两个产品站，以及我维护的项目和 Fork 的入口。"
     />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
     <link rel="canonical" href="https://shanelevs.github.io/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="ShaneLevs · Shane 的项目主页" />
+    <meta property="og:title" content="ShaneLevs · 我做的桌面工具与开源项目" />
     <meta
       property="og:description"
-      content="桌面工具与 AI Agent 配套软件：AgentDeck、GoodJob、oh-my-tab 等项目的入口汇总。"
+      content="两个产品站、五个我维护的项目、两个 Fork，全部入口汇总。"
     />
     <meta property="og:url" content="https://shanelevs.github.io/" />
-    <meta property="og:image" content="https://github.com/ShaneLevs.png?size=200" />
+    <meta property="og:image" content="https://shanelevs.github.io/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#161c1a" />
     <link rel="icon" type="image/png" href="https://github.com/ShaneLevs.png?size=64" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..700&family=Funnel+Sans:wght@400..600&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
     <style>
+      /* Deal: palette green-black-bone, type funnel, radius sharp. Dark page (tech). */
       :root {
-        color-scheme: light dark;
-        --bg: #f7f8fa;
-        --surface: #ffffff;
-        --ink: #1f2329;
-        --muted: #5b6472;
-        --line: #e3e7ee;
-        --accent: #2f6bff;
-        --accent-ink: #ffffff;
-        --tile: #eef2f7;
+        --p-bg: #161c1a;
+        --p-surface: #1f2725;
+        --p-ink: #e3e2da;
+        --p-muted: #8e948d;
+        --p-accent: #9fc7b8;
+        --p-accent-ink: #161c1a;
+        --p-action: #9fc7b8;
+        --p-action-ink: #161c1a;
+        --line: rgba(227, 226, 218, 0.14);
+        --line-strong: rgba(227, 226, 218, 0.28);
+        --font-display: "Funnel Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+        --font-text: "Funnel Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+        --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        --display-weight: 400;
+        --nav: 72px;
+        --gut: 80px;
+        --r-lg: 12px;
+        --r-md: 8px;
+        --r-sm: 6px;
+        --btn-h: 44px;
       }
       * { box-sizing: border-box; }
-      html { -webkit-text-size-adjust: 100%; }
+      html, body { margin: 0; }
+      html { -webkit-text-size-adjust: 100%; scroll-padding-top: 0; }
       body {
-        margin: 0;
-        font: 16px/1.65 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
-          'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-        color: var(--ink);
-        background: var(--bg);
+        font: 400 16px/1.65 var(--font-text);
+        color: var(--p-ink);
+        background: var(--p-bg);
+        overflow-x: hidden;
       }
-      a { color: var(--accent); text-decoration: none; }
-      a:hover { text-decoration: underline; }
-      a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
-      .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+      ::selection { background: var(--p-accent); color: var(--p-accent-ink); }
+      a { color: var(--p-accent); }
+      a:focus-visible, button:focus-visible {
+        outline: 2px solid var(--p-accent);
+        outline-offset: 3px;
+        border-radius: var(--r-sm);
+      }
+      .wrap { width: min(100% - 2 * var(--gut), 1280px); margin-inline: auto; position: relative; }
+      .mono { font-family: var(--font-mono); }
 
-      header.site {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        padding: 20px 0;
+      /* ---------- nav (nav-cards, hand-rolled) ---------- */
+      header.nav {
+        position: fixed; inset: 0 0 auto 0; height: var(--nav); z-index: 10;
+        background: var(--p-bg);
+        border-bottom: 1px solid var(--line);
       }
-      .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 650; }
-      .brand:hover { text-decoration: none; }
-      .brand img { width: 32px; height: 32px; border-radius: 50%; display: block; }
+      header.nav .wrap { height: 100%; display: flex; align-items: center; gap: 32px; }
+      .skip-link {
+        position: absolute; left: 0; top: -60px; z-index: 30;
+        display: inline-flex; align-items: center; min-height: var(--btn-h); padding: 0 16px;
+        background: var(--p-accent); color: var(--p-accent-ink); font-weight: 500; border-radius: var(--r-sm);
+      }
+      .skip-link:focus { top: 12px; text-decoration: none; }
+      .brand {
+        display: inline-flex; align-items: center; gap: 10px; margin-right: auto;
+        color: var(--p-ink); text-decoration: none;
+        font-family: var(--font-display); font-size: 20px; font-weight: 500; letter-spacing: -0.02em;
+        min-height: var(--btn-h);
+      }
+      .brand img { width: 30px; height: 30px; border-radius: 50%; display: block; }
+      nav.site { display: flex; align-items: center; gap: 28px; }
       nav.site a {
-        display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px;
-        color: var(--muted); font-size: 15px;
+        display: inline-flex; align-items: center; min-height: var(--btn-h);
+        color: var(--p-ink); font-size: 15px; font-weight: 500; text-decoration: none; position: relative;
       }
-      nav.site a:hover { color: var(--ink); }
-
-      .hero { padding: 40px 0 8px; }
-      .hero h1 { margin: 0 0 12px; font-size: clamp(32px, 6vw, 48px); line-height: 1.15; letter-spacing: -0.02em; }
-      .hero p.lead { margin: 0; max-width: 36em; font-size: 18px; color: var(--muted); }
-      .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+      nav.site a::after {
+        content: ""; position: absolute; left: 0; bottom: 8px; height: 2px; width: 100%;
+        background: var(--p-accent); transform: scaleX(0); transform-origin: left;
+        transition: transform 220ms ease;
+      }
+      nav.site a:hover::after { transform: scaleX(1); }
       .btn {
-        display: inline-flex; align-items: center; min-height: 44px; padding: 10px 20px;
-        border-radius: 10px; font-weight: 600; border: 1px solid transparent;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: var(--btn-h); padding: 10px 24px; border-radius: var(--r-sm);
+        font: 500 16px/1.2 var(--font-text); text-decoration: none; border: 1px solid transparent;
+        transition: transform 160ms ease, filter 160ms ease, background-color 160ms ease;
       }
-      .btn:hover { text-decoration: none; }
-      .btn-primary { background: var(--accent); color: var(--accent-ink); }
-      .btn-primary:hover { filter: brightness(1.08); }
-      .btn-primary:active { transform: translateY(1px); }
-      .btn-ghost { border-color: var(--line); color: var(--ink); background: var(--surface); }
-      .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+      .btn--primary { background: var(--p-action); color: var(--p-action-ink); }
+      .btn--primary:hover { filter: brightness(1.07); transform: translateY(-1px); text-decoration: none; }
+      .btn--primary:active { transform: translateY(1px); }
+      .nav__toggle {
+        display: none; width: 44px; height: 44px; flex: none;
+        align-items: center; justify-content: center;
+        background: transparent; border: 1px solid var(--line-strong); border-radius: var(--r-sm);
+        color: var(--p-ink); cursor: pointer;
+      }
+      .nav__toggle svg { width: 20px; height: 20px; }
+      .sheet {
+        display: none; position: fixed; inset: var(--nav) 0 auto 0; z-index: 9;
+        background: var(--p-bg); border-bottom: 1px solid var(--line); padding: 12px 0 24px;
+      }
+      .sheet a {
+        display: flex; align-items: center; min-height: 56px; padding: 0 4px;
+        color: var(--p-ink); font-size: 18px; font-weight: 500; text-decoration: none;
+        border-bottom: 1px solid var(--line);
+      }
+      .sheet .btn { margin-top: 20px; width: 100%; }
+      .sheet.open { display: block; }
 
-      section.block { padding: 36px 0 8px; }
-      section.block h2 { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.01em; }
-      section.block > .wrap > p.sub { margin: 0 0 20px; color: var(--muted); font-size: 15px; }
+      /* ---------- hero (triptych) ---------- */
+      .hero { position: relative; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; }
+      .hero canvas.ground { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .hero .wrap {
+        flex: 1; display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px;
+        padding-top: calc(var(--nav) + 48px); padding-bottom: 64px; align-content: center;
+      }
+      .hero__text { grid-column: 1 / span 3; align-self: center; }
+      .hero h1 {
+        margin: 0 0 20px; font-family: var(--font-display); font-weight: var(--display-weight);
+        font-size: clamp(40px, 3.9vw, 52px); line-height: 1.08; letter-spacing: -0.03em;
+      }
+      .hero h1 .liquid { display: inline-block; will-change: filter; }
+      .hero__lead { margin: 0 0 28px; font-size: 17px; line-height: 1.6; color: var(--p-ink); max-width: 30ch; }
+      .hero__facts {
+        margin: 0; font-family: var(--font-mono); font-size: 13px; line-height: 1.8; color: var(--p-muted);
+        border-top: 1px solid var(--line); padding-top: 16px;
+      }
+      .hero__facts b { color: var(--p-accent); font-weight: 500; }
+      .hero__collage { grid-column: 4 / span 6; position: relative; min-height: 560px; }
+      .piece {
+        position: absolute; border-radius: var(--r-lg); border: 1px solid var(--line-strong);
+        background: var(--p-surface); overflow: hidden;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+      }
+      .piece img { display: block; width: 100%; height: auto; }
+      .piece--shot { top: 0; right: 0; width: 76%; }
+      .piece--shot img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top; width: 100%; }
+      .piece--ad { left: 0; bottom: 12%; width: 60%; }
+      .piece--term { right: 4%; bottom: 0; width: 56%; padding: 16px 18px; font-family: var(--font-mono); font-size: 13px; line-height: 1.9; color: var(--p-muted); }
+      .piece--term .cmd { color: var(--p-ink); }
+      .piece--term .ok { color: var(--p-accent); }
+      .winbar {
+        display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+        border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 12px; color: var(--p-muted);
+      }
+      .winbar .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line-strong); flex: none; }
+      .winbar .dot.on { background: var(--p-accent); }
+      .winbar .title { margin-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .agent-rows { padding: 8px 14px 12px; }
+      .agent-row {
+        display: flex; align-items: center; gap: 10px; padding: 9px 0;
+        border-bottom: 1px solid var(--line); font-size: 14px;
+      }
+      .agent-row:last-child { border-bottom: 0; }
+      .agent-row .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--p-accent); flex: none; }
+      .agent-row .name { font-weight: 500; }
+      .agent-row .meta { margin-left: auto; font-family: var(--font-mono); font-size: 12px; color: var(--p-muted); white-space: nowrap; }
+      .hero__cta { grid-column: 10 / span 3; align-self: center; display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+      .hero__cta .btn { min-height: 64px; font-size: 20px; padding: 16px 28px; }
+      .hero__cta p { margin: 0; font-size: 14px; color: var(--p-muted); line-height: 1.6; }
+      [data-enter] { animation: enter 900ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+      [data-enter="2"] { animation-delay: 120ms; }
+      [data-enter="3"] { animation-delay: 240ms; }
+      [data-enter="4"] { animation-delay: 360ms; }
+      @keyframes enter { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
 
-      .featured { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-      .card {
-        display: flex; flex-direction: column; gap: 10px;
-        padding: 24px; border: 1px solid var(--line); border-radius: 16px;
-        background: var(--surface); color: var(--ink);
-        transition: transform 160ms ease, border-color 160ms ease;
+      /* ---------- sections ---------- */
+      section.block { padding: 120px 0 72px; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
+      section.block.alt { background: #101514; }
+      .sec-head { margin-bottom: 48px; }
+      .sec-head h2 {
+        margin: 0 0 12px; font-family: var(--font-display); font-weight: var(--display-weight);
+        font-size: clamp(30px, 3.4vw, 48px); line-height: 1.15; letter-spacing: -0.03em;
       }
-      .card:hover { text-decoration: none; transform: translateY(-2px); border-color: var(--accent); }
-      .card:active { transform: translateY(0); }
-      .card .row-top { display: flex; align-items: center; gap: 14px; }
-      .card .icon {
-        flex: none; width: 48px; height: 48px; border-radius: 12px;
-        display: grid; place-items: center; overflow: hidden;
-        background: var(--tile); font-weight: 700; font-size: 19px; color: var(--muted);
-      }
-      .card .icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
-      .card h3 { margin: 0; font-size: 19px; line-height: 1.3; }
-      .card .tag { font-size: 13px; color: var(--muted); }
-      .card p.desc { margin: 0; color: var(--muted); font-size: 15px; }
-      .card .links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: auto; padding-top: 6px; font-size: 14px; }
-      .card .links a { display: inline-flex; align-items: center; min-height: 44px; }
-      .card .go { font-weight: 600; }
-      .card:hover .arrow { transform: translateX(3px); }
-      .arrow { display: inline-block; transition: transform 160ms ease; }
+      .sec-head p { margin: 0; font-size: 17px; color: var(--p-muted); max-width: 42em; }
+      .sec-head .kicker { font-family: var(--font-mono); font-size: 13px; color: var(--p-accent); margin: 0 0 14px; }
 
-      .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-      .grid .card { padding: 20px; }
-      .grid .card .icon { width: 40px; height: 40px; border-radius: 10px; font-size: 16px; }
-      .grid .card h3 { font-size: 16px; }
-      .grid .card p.desc { font-size: 14px; }
+      /* product cards */
+      .featured { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+      .pcard {
+        display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-lg);
+        background: var(--p-surface); overflow: hidden; color: var(--p-ink);
+        transition: transform 180ms ease, border-color 180ms ease;
+      }
+      .pcard:hover { transform: translateY(-2px); border-color: var(--p-accent); }
+      .pcard .shot { border-bottom: 1px solid var(--line); background: var(--p-bg); }
+      .pcard .shot img { display: block; width: 100%; height: 300px; object-fit: cover; object-position: top; }
+      .pcard .body { display: flex; flex-direction: column; gap: 10px; padding: 28px; flex: 1; }
+      .pcard .head { display: flex; align-items: center; gap: 14px; }
+      .pcard .icon { width: 48px; height: 48px; border-radius: var(--r-md); overflow: hidden; flex: none; background: var(--p-bg); border: 1px solid var(--line); display: grid; place-items: center; font-family: var(--font-mono); font-size: 18px; color: var(--p-accent); }
+      .pcard .icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
+      .pcard h3 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; }
+      .pcard .tag { font-family: var(--font-mono); font-size: 12px; color: var(--p-muted); }
+      .pcard p.desc { margin: 0; font-size: 16px; line-height: 1.65; }
+      .pcard .links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: auto; padding-top: 12px; }
+      .pcard .links a { display: inline-flex; align-items: center; min-height: var(--btn-h); font-weight: 500; }
+      .arrow { display: inline-block; transition: transform 180ms ease; }
+      a:hover .arrow { transform: translateX(3px); }
+      .bigfrag .agent-row { padding: 13px 0; font-size: 15px; }
+      .bigfrag { height: 300px; display: flex; flex-direction: column; }
+      .bigfrag .agent-rows { overflow: hidden; }
+      .bigfrag .foot { margin-top: auto; padding: 12px 14px; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 12px; color: var(--p-muted); }
 
-      footer.site {
-        margin-top: 48px; padding: 24px 0 40px; border-top: 1px solid var(--line);
-        color: var(--muted); font-size: 14px;
+      /* own project rows */
+      .rows { border-top: 1px solid var(--line); }
+      .row {
+        display: grid; grid-template-columns: 52px minmax(0, 1fr) auto auto auto; align-items: center; gap: 24px;
+        padding: 22px 8px; min-height: 88px; border-bottom: 1px solid var(--line);
+        color: var(--p-ink); text-decoration: none;
+        transition: background-color 180ms ease, padding-left 180ms ease;
       }
-      footer.site .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
-      footer.site a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); }
-      footer.site a:hover { color: var(--ink); }
+      .row:hover { background: var(--p-surface); padding-left: 16px; }
+      .row__idx { font-family: var(--font-mono); font-size: 13px; color: var(--p-accent); }
+      .row__name { display: block; font-family: var(--font-display); font-size: 24px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.25; }
+      .row__desc { display: block; margin-top: 4px; font-size: 15px; color: var(--p-muted); line-height: 1.6; }
+      .row__meta { font-family: var(--font-mono); font-size: 12px; color: var(--p-muted); white-space: nowrap; }
+      .row__date { font-family: var(--font-mono); font-size: 12px; color: var(--p-muted); white-space: nowrap; }
+      .row__go { font-weight: 500; color: var(--p-accent); white-space: nowrap; }
 
-      @media (max-width: 760px) {
-        .featured { grid-template-columns: 1fr; }
-        .grid { grid-template-columns: 1fr 1fr; }
+      /* fork cards */
+      .forks { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+      .fcard {
+        display: flex; flex-direction: column; gap: 16px; padding: 32px;
+        border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--p-surface);
+        transition: transform 180ms ease, border-color 180ms ease;
       }
-      @media (max-width: 520px) {
-        .grid { grid-template-columns: 1fr; }
+      .fcard:hover { transform: translateY(-2px); border-color: var(--p-accent); }
+      .fcard .head { display: flex; align-items: center; gap: 16px; }
+      .fcard .icon { width: 56px; height: 56px; flex: none; border-radius: var(--r-md); border: 1px solid var(--line-strong); display: grid; place-items: center; font-family: var(--font-display); font-size: 24px; font-weight: 500; color: var(--p-accent); background: var(--p-bg); }
+      .fcard h3 { margin: 0; font-family: var(--font-display); font-size: 28px; font-weight: 500; letter-spacing: -0.02em; }
+      .badge {
+        margin-left: auto;
+        display: inline-flex; align-items: center; min-height: 28px; padding: 3px 12px;
+        border: 1px solid var(--p-accent); border-radius: 999px; color: var(--p-accent);
+        font-family: var(--font-mono); font-size: 12px; font-weight: 500; white-space: nowrap;
       }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #14181f;
-          --surface: #1b2029;
-          --ink: #e8eaed;
-          --muted: #9aa3b2;
-          --line: #2b323e;
-          --accent: #6f9bff;
-          --accent-ink: #0b1220;
-          --tile: #242b36;
-        }
-        .btn-primary { color: #fff; }
+      .fcard .upstream { font-family: var(--font-mono); font-size: 13px; color: var(--p-muted); margin: 0; }
+      .fcard p.desc { margin: 0; font-size: 16px; line-height: 1.7; }
+      .fcard dl { margin: 0; border-top: 1px solid var(--line); }
+      .fcard dl div { display: flex; gap: 16px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); }
+      .fcard dt { flex: none; width: 88px; font-size: 13px; color: var(--p-muted); }
+      .fcard dd { margin: 0; font-size: 14px; font-family: var(--font-mono); overflow-wrap: anywhere; }
+      .fcard .links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: auto; }
+      .fcard .links a { display: inline-flex; align-items: center; min-height: var(--btn-h); font-weight: 500; }
+
+      /* footer / close */
+      footer.closing { padding: 120px 0 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; border-top: 1px solid var(--line); }
+      .close-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; padding-bottom: 64px; }
+      .close-word { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(56px, 9vw, 128px); line-height: 0.95; letter-spacing: -0.04em; }
+      .close-side { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+      .close-side p { margin: 0; color: var(--p-muted); font-size: 15px; max-width: 30ch; }
+      .close-side .btn { min-height: 56px; padding: 14px 32px; font-size: 18px; }
+      .foot-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 24px; padding: 48px 0; border-top: 1px solid var(--line); }
+      .foot-grid h3 { margin: 0 0 16px; font-size: 14px; font-weight: 500; color: var(--p-muted); }
+      .foot-grid ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+      .foot-grid a { display: inline-flex; align-items: center; min-height: 44px; color: var(--p-ink); text-decoration: none; font-size: 15px; }
+      .foot-grid a:hover { color: var(--p-accent); }
+      .foot-grid .about { color: var(--p-muted); font-size: 15px; max-width: 34ch; margin: 0; }
+      .legal { display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: center; padding: 24px 0 calc(32px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); font-size: 13px; color: var(--p-muted); }
+      .legal a { display: inline-flex; align-items: center; min-height: 44px; color: var(--p-muted); }
+      .legal a:hover { color: var(--p-accent); }
+      .legal .right { margin-left: auto; }
+
+      @media (min-width: 1024px) {
+        .fcard { min-height: 540px; }
+      }
+      @media (max-width: 1023px) {
+        :root { --gut: 48px; }
+        .hero .wrap { grid-template-columns: repeat(12, 1fr); }
+        .hero__text { grid-column: 1 / span 12; align-self: start; }
+        .hero__lead { max-width: 52ch; }
+        .hero__collage { grid-column: 1 / span 12; min-height: 440px; }
+        .hero__cta { grid-column: 1 / span 12; align-self: start; flex-direction: row; align-items: center; }
+        .hero__cta .btn { min-width: 240px; }
+        .featured, .forks { grid-template-columns: 1fr; }
+        .foot-grid { grid-template-columns: 1fr 1fr; }
+      }
+      @media (max-width: 639px) {
+        :root { --gut: 24px; --nav: 56px; }
+        nav.site { display: none; }
+        header.nav .btn { display: none; }
+        .nav__toggle { display: inline-flex; }
+        .hero .wrap { padding-top: calc(var(--nav) + 24px); padding-bottom: 40px; gap: 32px; align-content: start; }
+        .hero__collage { min-height: 0; display: flex; flex-direction: column; gap: 16px; }
+        .hero__collage .piece { position: relative; width: 100%; left: auto; right: auto; top: auto; bottom: auto; }
+        .hero__cta { flex-direction: column; align-items: stretch; }
+        .hero__cta .btn { width: 100%; }
+        section.block { padding: 96px 0 48px; min-height: 0; }
+        footer.closing { padding-top: 96px; min-height: 0; }
+        .row { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 16px; padding: 20px 4px; }
+        .row__meta, .row__date { display: none; }
+        .row__name { font-size: 21px; }
+        .foot-grid { grid-template-columns: 1fr; }
+        .close-row { flex-direction: column; align-items: flex-start; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .card, .arrow { transition: none; }
-        .card:hover { transform: none; }
+        [data-enter] { animation: none; }
+        .card, .pcard, .fcard, .row, .btn, .arrow, nav.site a::after { transition: none !important; }
+        .pcard:hover, .fcard:hover, .row:hover { transform: none; padding-left: 8px; }
       }
     </style>
+    <noscript><style>nav.site{display:flex} @media (max-width:639px){nav.site{display:flex;flex-wrap:wrap}}</style></noscript>
   </head>
   <body>
-    <div class="wrap">
-      <header class="site">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <filter id="liquid" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence id="liquid-turb" type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed="7" result="n" />
+          <feDisplacementMap id="liquid-map" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+    </svg>
+
+    <header class="nav">
+      <div class="wrap">
+        <a class="skip-link" href="#top">跳到内容</a>
         <a class="brand" href="/">
-          <img src="https://github.com/ShaneLevs.png?size=64" alt="" width="32" height="32" />
+          <img src="https://github.com/ShaneLevs.png?size=64" alt="" width="30" height="30" />
           ShaneLevs
         </a>
-        <nav class="site" aria-label="页眉导航">
-          <a href="#projects">项目</a>
-          <a href="https://github.com/ShaneLevs">GitHub</a>
+        <nav class="site" aria-label="主导航">
+          <a href="#products">产品站</a>
+          <a href="#own">我的项目</a>
+          <a href="#forks">Fork 项目</a>
         </nav>
-      </header>
+        <a class="btn btn--primary" href="https://github.com/ShaneLevs">在 GitHub 找我</a>
+        <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="sheet" aria-label="打开菜单">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+      </div>
+    </header>
+    <div class="sheet" id="sheet">
+      <div class="wrap">
+        <a href="#products">产品站</a>
+        <a href="#own">我的项目</a>
+        <a href="#forks">Fork 项目</a>
+        <a class="btn btn--primary" href="https://github.com/ShaneLevs">在 GitHub 找我</a>
+      </div>
     </div>
 
-    <main>
-      <div class="wrap">
-        <div class="hero">
-          <h1>Shane 的项目主页</h1>
-          <p class="lead">
-            做桌面工具与 AI Agent 配套软件。主站是两个产品的站点，其余项目都在 GitHub 上。
-          </p>
-          <div class="actions">
-            <a class="btn btn-primary" href="https://github.com/ShaneLevs">在 GitHub 找我</a>
-            <a class="btn btn-ghost" href="#projects">看下面的项目</a>
+    <main id="top">
+      <section class="hero" aria-label="介绍">
+        <canvas class="ground" id="ground" aria-hidden="true"></canvas>
+        <div class="wrap">
+          <div class="hero__text" data-enter>
+            <h1><span class="liquid" id="liquidWord">我做的桌面工具</span></h1>
+            <p class="hero__lead">两个产品有独立站点，下面是我维护的开源项目和 Fork 的入口。</p>
+            <p class="hero__facts">
+              产品站 <b>2</b> · 自有项目 <b>5</b> · Fork <b>2</b><br />
+              更新截至 2026 年 12 月
+            </p>
+          </div>
+
+          <div class="hero__collage" data-enter="2" aria-hidden="true">
+            <div class="piece piece--shot">
+              <img
+                src="https://shanelevs.github.io/GoodJob/assets/captures/agent-job-light.jpg"
+                alt=""
+                width="960"
+                height="600"
+              />
+            </div>
+            <div class="piece piece--ad">
+              <div class="winbar"><span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="title">AgentDeck · 配置</span></div>
+              <div class="agent-rows">
+                <div class="agent-row"><span class="dot"></span><span class="name">Claude Code</span><span class="meta">已配置</span></div>
+                <div class="agent-row"><span class="dot"></span><span class="name">OpenCode</span><span class="meta">用量同步</span></div>
+                <div class="agent-row"><span class="dot"></span><span class="name">Codex</span><span class="meta">已配置</span></div>
+              </div>
+            </div>
+            <div class="piece piece--term">
+              <div><span class="cmd">$ pi install npm:@shanelevs/<br />pi-memory-auto</span></div>
+              <div><span class="ok">installed</span> · pi-memory-auto</div>
+            </div>
+          </div>
+
+          <div class="hero__cta" data-enter="3">
+            <a class="btn btn--primary" href="https://github.com/ShaneLevs">在 GitHub 找我</a>
+            <p>全部仓库都在 GitHub 主页，按最近更新排序在这里分组。</p>
           </div>
         </div>
-      </div>
+      </section>
 
-      <section class="block" id="projects" aria-labelledby="featured-title">
+      <section class="block alt" id="products" aria-labelledby="products-title">
         <div class="wrap">
-          <h2 id="featured-title">产品站</h2>
-          <p class="sub">有独立站点的两个项目，点进去是产品页与文档。</p>
+          <div class="sec-head">
+            <p class="kicker">// 01 · products</p>
+            <h2 id="products-title">产品站</h2>
+            <p>两个有独立站点的项目，点开是产品页、文档和下载。</p>
+          </div>
           <div class="featured">
-            <article class="card">
-              <div class="row-top">
-                <span class="icon"><img src="/AgentDeck/icons/logo.png" alt="AgentDeck 图标" width="48" height="48" /></span>
-                <div>
-                  <h3>AgentDeck</h3>
-                  <span class="tag">桌面应用 · uTools 插件 · JavaScript</span>
+            <article class="pcard">
+              <div class="shot bigfrag">
+                <div class="winbar"><span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="title">AgentDeck · ~/.agentdeck/db</span></div>
+                <div class="agent-rows">
+                  <div class="agent-row"><span class="dot"></span><span class="name">Claude Code</span><span class="meta">配置 · 统计</span></div>
+                  <div class="agent-row"><span class="dot"></span><span class="name">OpenCode</span><span class="meta">配置 · 统计</span></div>
+                  <div class="agent-row"><span class="dot"></span><span class="name">Pi</span><span class="meta">配置 · MCP · Skill</span></div>
+                  <div class="agent-row"><span class="dot"></span><span class="name">Codex</span><span class="meta">配置 · 统计</span></div>
                 </div>
+                <div class="foot">14 个 Agent · 同一份数据两端共用</div>
               </div>
-              <p class="desc">
-                多应用 AI 配置管理器，统一管理 Claude Code、OpenCode、Pi、Codex 等十多个 Agent 的 API 配置、用量统计、MCP 与 Skill；macOS / Windows 桌面版与 uTools 插件共用同一份数据。
-              </p>
-              <div class="links">
-                <a class="go" href="/AgentDeck/">打开产品站 <span class="arrow" aria-hidden="true">→</span></a>
-                <a href="https://github.com/ShaneLevs/AgentDeck">GitHub 仓库</a>
+              <div class="body">
+                <div class="head">
+                  <span class="icon"><img src="/AgentDeck/icons/logo.png" alt="AgentDeck 图标" width="48" height="48" /></span>
+                  <div>
+                    <h3>AgentDeck</h3>
+                    <span class="tag">桌面应用 · uTools 插件 · JavaScript</span>
+                  </div>
+                </div>
+                <p class="desc">统一管理 14 个 AI Agent 的 API 配置、用量统计、MCP 与 Skill。同一份数据在 macOS、Windows 桌面版和 uTools 插件之间共用。</p>
+                <div class="links">
+                  <a href="/AgentDeck/">打开 AgentDeck 产品站 <span class="arrow" aria-hidden="true">→</span></a>
+                  <a href="https://github.com/ShaneLevs/AgentDeck">GitHub 仓库</a>
+                </div>
               </div>
             </article>
 
-            <article class="card">
-              <div class="row-top">
-                <span class="icon"><img src="/GoodJob/assets/brand/logo-64.png" alt="GoodJob 图标" width="48" height="48" /></span>
-                <div>
-                  <h3>GoodJob</h3>
-                  <span class="tag">桌面应用 · macOS / Windows · TypeScript</span>
-                </div>
+            <article class="pcard">
+              <div class="shot">
+                <img
+                  src="https://shanelevs.github.io/GoodJob/assets/captures/card-workflow.jpg"
+                  alt="GoodJob 任务流界面截图，多家公司岗位并行整理"
+                  width="960"
+                  height="600"
+                />
               </div>
-              <p class="desc">
-                本地优先的求职全流程桌面 Agent：简历、岗位与投递、模拟面试与浏览器自动化，数据全部留在本机。
-              </p>
-              <div class="links">
-                <a class="go" href="/GoodJob/">打开产品站 <span class="arrow" aria-hidden="true">→</span></a>
-                <a href="https://github.com/ShaneLevs/GoodJob">GitHub 仓库</a>
+              <div class="body">
+                <div class="head">
+                  <span class="icon"><img src="/GoodJob/assets/brand/logo-64.png" alt="GoodJob 图标" width="48" height="48" /></span>
+                  <div>
+                    <h3>GoodJob</h3>
+                    <span class="tag">桌面应用 · macOS / Windows · TypeScript</span>
+                  </div>
+                </div>
+                <p class="desc">本地优先的求职桌面 Agent：简历、岗位投递、模拟面试，浏览器任务在本机执行，数据不离开电脑。</p>
+                <div class="links">
+                  <a href="/GoodJob/">打开 GoodJob 产品站 <span class="arrow" aria-hidden="true">→</span></a>
+                  <a href="https://github.com/ShaneLevs/GoodJob">GitHub 仓库</a>
+                </div>
               </div>
             </article>
           </div>
         </div>
       </section>
 
-      <section class="block" aria-labelledby="more-title">
+      <section class="block" id="own" aria-labelledby="own-title">
         <div class="wrap">
-          <h2 id="more-title">更多项目</h2>
-          <p class="sub">都在 GitHub 上，按类型排。</p>
-          <div class="grid">
-            <article class="card">
-              <div class="row-top">
+          <div class="sec-head">
+            <p class="kicker">// 02 · own</p>
+            <h2 id="own-title">我的项目</h2>
+            <p>我自己维护、近半年有更新的项目，按最近更新排。</p>
+          </div>
+          <div class="rows">
+            <a class="row" href="https://github.com/ShaneLevs/LANTransfer" aria-label="打开 LANTransfer 的 GitHub 仓库">
+              <span class="row__idx">01</span>
+              <span><span class="row__name">LANTransfer</span><span class="row__desc">局域网内传文件和剪贴板，不经过云端。</span></span>
+              <span class="row__meta">uTools 插件 · TypeScript</span>
+              <span class="row__date">2026 年 12 月</span>
+              <span class="row__go">GitHub <span class="arrow" aria-hidden="true">↗</span></span>
+            </a>
+            <a class="row" href="https://github.com/ShaneLevs/pi-memory-auto" aria-label="打开 pi-memory-auto 的 GitHub 仓库">
+              <span class="row__idx">02</span>
+              <span><span class="row__name">pi-memory-auto</span><span class="row__desc">给 pi 加两层 Markdown 记忆（全局与项目），按关键词找回，按轮自动提取合并。</span></span>
+              <span class="row__meta">pi 扩展 · TypeScript</span>
+              <span class="row__date">2026 年 12 月</span>
+              <span class="row__go">GitHub <span class="arrow" aria-hidden="true">↗</span></span>
+            </a>
+            <a class="row" href="https://github.com/ShaneLevs/pi-rename" aria-label="打开 pi-rename 的 GitHub 仓库">
+              <span class="row__idx">03</span>
+              <span><span class="row__name">pi-rename</span><span class="row__desc">pi 会话走完首轮自动起名，/rename 从最近五轮对话里改名，并同步终端标签页标题。</span></span>
+              <span class="row__meta">pi 扩展 · TypeScript</span>
+              <span class="row__date">2026 年 12 月</span>
+              <span class="row__go">GitHub <span class="arrow" aria-hidden="true">↗</span></span>
+            </a>
+            <a class="row" href="https://github.com/ShaneLevs/statusline" aria-label="打开 statusline 的 GitHub 仓库">
+              <span class="row__idx">04</span>
+              <span><span class="row__name">statusline</span><span class="row__desc">Claude Code 多行状态栏，可显示模型、上下文、用量、Git 与输出速度。</span></span>
+              <span class="row__meta">Claude Code · TypeScript</span>
+              <span class="row__date">2026 年 10 月</span>
+              <span class="row__go">GitHub <span class="arrow" aria-hidden="true">↗</span></span>
+            </a>
+            <a class="row" href="https://github.com/ShaneLevs/pi-double-escape-clear" aria-label="打开 pi-double-escape-clear 的 GitHub 仓库">
+              <span class="row__idx">05</span>
+              <span><span class="row__name">pi-double-escape-clear</span><span class="row__desc">pi 编辑器连按两次 Esc 清空，/restore 找回清掉的内容。</span></span>
+              <span class="row__meta">pi 扩展 · TypeScript</span>
+              <span class="row__date">2026 年 10 月</span>
+              <span class="row__go">GitHub <span class="arrow" aria-hidden="true">↗</span></span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="block alt" id="forks" aria-labelledby="forks-title">
+        <div class="wrap">
+          <div class="sec-head">
+            <p class="kicker">// 03 · forks</p>
+            <h2 id="forks-title">Fork 项目</h2>
+            <p>Fork 自别人的仓库，归属和上游更新在卡片里注明。</p>
+          </div>
+          <div class="forks">
+            <article class="fcard">
+              <div class="head">
                 <span class="icon" aria-hidden="true">◍</span>
                 <div>
                   <h3>oh-my-tab</h3>
-                  <span class="tag">浏览器扩展 · TypeScript</span>
+                  <p class="upstream">fork of trynewthin/oh-my-tab</p>
                 </div>
+                <span class="badge">Fork</span>
               </div>
-              <p class="desc">自定义新标签页与书签：可恢复拖拽网格、文件夹、多选整理、搜索联想。Chrome / Edge，有在线演示。</p>
+              <p class="desc">新标签页与书签管理工具：可恢复的拖拽网格、文件夹、多选整理、搜索联想、点阵与粒子交互。Chrome 与 Edge 可用，这份 Fork 附带在线演示。</p>
+              <dl>
+                <div><dt>类型</dt><dd>浏览器扩展 · TypeScript</dd></div>
+                <div><dt>上游原作</dt><dd><a href="https://github.com/trynewthin/oh-my-tab">github.com/trynewthin/oh-my-tab</a></dd></div>
+                <div><dt>最近同步</dt><dd>2026 年 12 月</dd></div>
+              </dl>
               <div class="links">
-                <a class="go" href="https://ohmytab.vercel.app">在线演示 <span class="arrow" aria-hidden="true">→</span></a>
-                <a href="https://github.com/ShaneLevs/oh-my-tab">GitHub</a>
+                <a href="https://ohmytab.vercel.app">打开在线演示 <span class="arrow" aria-hidden="true">→</span></a>
+                <a href="https://github.com/ShaneLevs/oh-my-tab">我的 Fork</a>
               </div>
             </article>
 
-            <article class="card">
-              <div class="row-top">
-                <span class="icon" aria-hidden="true">⇄</span>
-                <div>
-                  <h3>LANTransfer</h3>
-                  <span class="tag">uTools 插件 · TypeScript</span>
-                </div>
-              </div>
-              <p class="desc">局域网文件与剪贴板互传，不经过云端。</p>
-              <div class="links">
-                <a class="go" href="https://github.com/ShaneLevs/LANTransfer">GitHub 仓库 <span class="arrow" aria-hidden="true">→</span></a>
-              </div>
-            </article>
-
-            <article class="card">
-              <div class="row-top">
+            <article class="fcard">
+              <div class="head">
                 <span class="icon" aria-hidden="true">∿</span>
                 <div>
                   <h3>type4me</h3>
-                  <span class="tag">macOS · Swift</span>
+                  <p class="upstream">fork of joewongjc/type4me</p>
                 </div>
+                <span class="badge">Fork</span>
               </div>
-              <p class="desc">macOS 语音输入：实时识别、大模型文本优化、全本地存储。</p>
+              <p class="desc">macOS 语音输入工具：实时识别、大模型润色文本、录音全本地存储。这份 Fork 与上游同步，功能以上游版本为准。</p>
+              <dl>
+                <div><dt>类型</dt><dd>macOS 应用 · Swift</dd></div>
+                <div><dt>上游原作</dt><dd><a href="https://github.com/joewongjc/type4me">github.com/joewongjc/type4me</a></dd></div>
+                <div><dt>最近同步</dt><dd>2026 年 12 月</dd></div>
+              </dl>
               <div class="links">
-                <a class="go" href="https://github.com/ShaneLevs/type4me">GitHub 仓库 <span class="arrow" aria-hidden="true">→</span></a>
-              </div>
-            </article>
-
-            <article class="card">
-              <div class="row-top">
-                <span class="icon" aria-hidden="true">●</span>
-                <div>
-                  <h3>QuickRecord</h3>
-                  <span class="tag">macOS · Swift</span>
-                </div>
-              </div>
-              <p class="desc">状态栏录音应用：浮动波形窗、增益调节、M4A 输出。</p>
-              <div class="links">
-                <a class="go" href="https://github.com/ShaneLevs/QuickRecord">GitHub 仓库 <span class="arrow" aria-hidden="true">→</span></a>
-              </div>
-            </article>
-
-            <article class="card">
-              <div class="row-top">
-                <span class="icon" aria-hidden="true">▤</span>
-                <div>
-                  <h3>pi-memory-auto</h3>
-                  <span class="tag">pi 扩展 · TypeScript</span>
-                </div>
-              </div>
-              <p class="desc">pi 的两层 Markdown 记忆：全局 + 项目，关键词搜索、按轮次自动提取与合并。</p>
-              <div class="links">
-                <a class="go" href="https://github.com/ShaneLevs/pi-memory-auto">GitHub 仓库 <span class="arrow" aria-hidden="true">→</span></a>
-              </div>
-            </article>
-
-            <article class="card">
-              <div class="row-top">
-                <span class="icon" aria-hidden="true">§</span>
-                <div>
-                  <h3>statusline</h3>
-                  <span class="tag">Claude Code · TypeScript</span>
-                </div>
-              </div>
-              <p class="desc">Claude Code 多行状态栏：模型、上下文、用量上限、git、工具、Agent 与输出速度都可配。</p>
-              <div class="links">
-                <a class="go" href="https://github.com/ShaneLevs/statusline">GitHub 仓库 <span class="arrow" aria-hidden="true">→</span></a>
-              </div>
-            </article>
-
-            <article class="card">
-              <div class="row-top">
-                <span class="icon" aria-hidden="true">✎</span>
-                <div>
-                  <h3>pi-rename</h3>
-                  <span class="tag">pi 扩展 · TypeScript</span>
-                </div>
-              </div>
-              <p class="desc">pi 会话首轮后自动命名，/rename 从最近对话里改名，并同步到终端标签标题。</p>
-              <div class="links">
-                <a class="go" href="https://github.com/ShaneLevs/pi-rename">GitHub 仓库 <span class="arrow" aria-hidden="true">→</span></a>
-              </div>
-            </article>
-
-            <article class="card">
-              <div class="row-top">
-                <span class="icon" aria-hidden="true">⌫</span>
-                <div>
-                  <h3>pi-double-escape-clear</h3>
-                  <span class="tag">pi 扩展 · TypeScript</span>
-                </div>
-              </div>
-              <p class="desc">pi 编辑器连按两次 Esc 清空，/restore 恢复清掉的内容。</p>
-              <div class="links">
-                <a class="go" href="https://github.com/ShaneLevs/pi-double-escape-clear">GitHub 仓库 <span class="arrow" aria-hidden="true">→</span></a>
-              </div>
-            </article>
-
-            <article class="card">
-              <div class="row-top">
-                <span class="icon" aria-hidden="true">☾</span>
-                <div>
-                  <h3>HaveARest</h3>
-                  <span class="tag">Windows · C#</span>
-                </div>
-              </div>
-              <p class="desc">坐太久了，休息一下：一个简单的久坐休息提醒。</p>
-              <div class="links">
-                <a class="go" href="https://github.com/ShaneLevs/HaveARest">GitHub 仓库 <span class="arrow" aria-hidden="true">→</span></a>
+                <a href="https://github.com/ShaneLevs/type4me">我的 Fork <span class="arrow" aria-hidden="true">→</span></a>
+                <a href="https://github.com/joewongjc/type4me">上游仓库</a>
               </div>
             </article>
           </div>
@@ -350,17 +568,151 @@
       </section>
     </main>
 
-    <footer class="site">
+    <footer class="closing">
       <div class="wrap">
-        <span>© Shane · shanelevs.github.io</span>
-        <span>
-          <a href="https://github.com/ShaneLevs">GitHub 主页</a>
-          &nbsp;·&nbsp;
-          <a href="/AgentDeck/">AgentDeck</a>
-          &nbsp;·&nbsp;
-          <a href="/GoodJob/">GoodJob</a>
-        </span>
+        <div class="close-row">
+          <p class="close-word">ShaneLevs</p>
+          <div class="close-side">
+            <p>全部仓库都在 GitHub 主页，近半年的更新都在上面了。</p>
+            <a class="btn btn--primary" href="https://github.com/ShaneLevs">在 GitHub 找我</a>
+          </div>
+        </div>
+        <div class="foot-grid">
+          <div>
+            <h3>关于</h3>
+            <p class="about">做桌面工具和 AI Agent 配套软件。这个页面更到 2026 年 12 月。</p>
+          </div>
+          <div>
+            <h3>产品站</h3>
+            <ul>
+              <li><a href="/AgentDeck/">AgentDeck</a></li>
+              <li><a href="/GoodJob/">GoodJob</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>项目</h3>
+            <ul>
+              <li><a href="#own">我的项目</a></li>
+              <li><a href="#forks">Fork 项目</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>GitHub</h3>
+            <ul>
+              <li><a href="https://github.com/ShaneLevs">GitHub 主页</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="legal">
+          <span>© 2026 Shane</span>
+          <span>产品名与图标为各自权利人的商标</span>
+          <span class="right"><a href="#top">回到顶部 ↑</a></span>
+        </div>
       </div>
     </footer>
+
+    <script>
+      ;(function () {
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+        /* mobile menu */
+        var toggle = document.querySelector('.nav__toggle')
+        var sheet = document.getElementById('sheet')
+        if (toggle && sheet) {
+          toggle.addEventListener('click', function () {
+            var open = sheet.classList.toggle('open')
+            toggle.setAttribute('aria-expanded', String(open))
+            toggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单')
+          })
+          sheet.addEventListener('click', function (e) {
+            if (e.target.closest('a')) {
+              sheet.classList.remove('open')
+              toggle.setAttribute('aria-expanded', 'false')
+            }
+          })
+          document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && sheet.classList.contains('open')) {
+              sheet.classList.remove('open')
+              toggle.setAttribute('aria-expanded', 'false')
+              toggle.focus()
+            }
+          })
+        }
+
+        /* hero ground canvas: faint grid + drifting glow crosses (the one effect) */
+        var canvas = document.getElementById('ground')
+        if (canvas && canvas.getContext) {
+          var ctx = canvas.getContext('2d')
+          var W = 0, H = 0, raf = 0, running = false, t0 = performance.now()
+          function resize() {
+            var r = canvas.parentElement.getBoundingClientRect()
+            var dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+            W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height))
+            canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr)
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+            draw(0)
+          }
+          function draw(now) {
+            var t = now * 0.001
+            ctx.clearRect(0, 0, W, H)
+            var g = ctx.createRadialGradient(W * 0.82, H * 0.12, 0, W * 0.82, H * 0.12, Math.max(W, H) * 0.75)
+            g.addColorStop(0, 'rgba(159,199,184,0.16)')
+            g.addColorStop(0.5, 'rgba(159,199,184,0.05)')
+            g.addColorStop(1, 'rgba(159,199,184,0)')
+            ctx.fillStyle = g
+            ctx.fillRect(0, 0, W, H)
+            var step = 56
+            var off = (t * 6) % step
+            ctx.strokeStyle = 'rgba(227,226,218,0.055)'
+            ctx.lineWidth = 1
+            ctx.beginPath()
+            for (var x = -off; x < W; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, H) }
+            for (var y = -off * 0.6; y < H; y += step) { ctx.moveTo(0, y); ctx.lineTo(W, y) }
+            ctx.stroke()
+            ctx.strokeStyle = 'rgba(159,199,184,0.35)'
+            for (var i = 0; i < 7; i++) {
+              var px = ((i * 137.5 + t * (8 + i * 2)) % (W + 80)) - 40
+              var py = (H * (0.16 + 0.11 * i) + Math.sin(t * 0.7 + i * 1.7) * 14)
+              ctx.beginPath()
+              ctx.moveTo(px - 6, py); ctx.lineTo(px + 6, py)
+              ctx.moveTo(px, py - 6); ctx.lineTo(px, py + 6)
+              ctx.stroke()
+            }
+          }
+          function loop(now) {
+            if (!running) return
+            draw(now - t0)
+            raf = requestAnimationFrame(loop)
+          }
+          function start() { if (!running) { running = true; raf = requestAnimationFrame(loop) } }
+          function stop() { running = false; cancelAnimationFrame(raf) }
+          resize()
+          window.addEventListener('resize', resize)
+          if (reduced) { draw(0) } else {
+            if ('IntersectionObserver' in window) {
+              new IntersectionObserver(function (es) { es[0].isIntersecting ? start() : stop() }).observe(canvas)
+            } else { start() }
+          }
+        }
+
+        /* liquid type on the h1 (dealt moment): displacement ripples under the pointer, then settles */
+        var word = document.getElementById('liquidWord')
+        var map = document.getElementById('liquid-map')
+        if (word && map && !reduced && window.matchMedia('(pointer: fine)').matches) {
+          var scale = 0, target = 0, rafL = 0
+          function tick() {
+            scale += (target - scale) * 0.14
+            if (Math.abs(target - scale) < 0.05 && target === 0) { scale = 0; map.setAttribute('scale', '0'); word.style.filter = ''; rafL = 0; return }
+            map.setAttribute('scale', scale.toFixed(1))
+            word.style.filter = 'url(#liquid)'
+            rafL = requestAnimationFrame(tick)
+          }
+          function kick() { target = 16; if (!rafL) rafL = requestAnimationFrame(tick) }
+          word.addEventListener('pointerenter', kick)
+          word.addEventListener('pointermove', kick)
+          word.addEventListener('pointerleave', function () { target = 0; if (!rafL) rafL = requestAnimationFrame(tick) })
+        }
+      })()
+    </script>
   </body>
 </html>
