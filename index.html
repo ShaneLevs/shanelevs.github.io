@@ -82,8 +82,17 @@
       .cards {
         display: grid; grid-template-columns: 1fr 1fr; gap: 19px;
         padding: 56px 0 0;
+        perspective: 900px;
       }
-      .cardwrap { position: relative; }
+      /* The card and its plate tilt together as one body: pointer tilt via rotateX/rotateY,
+         spring-integrated in JS, plus a lift. Shadows are offset stacks, never blur. */
+      .cardwrap {
+        position: relative;
+        --rx: 0deg; --ry: 0deg; --ty: 0px;
+        transform: translate3d(0, var(--ty), 0) rotateX(var(--rx)) rotateY(var(--ry));
+        transform-style: preserve-3d;
+        will-change: transform;
+      }
       .plate {
         position: absolute; inset: 0; border-radius: var(--r-card);
         border: 1px solid rgba(32, 34, 32, 0.12);
@@ -96,12 +105,18 @@
         position: relative; display: flex; flex-direction: column;
         min-height: 640px; padding: 26px 28px 28px;
         border-radius: var(--r-card); overflow: hidden; isolation: isolate;
-        transition: transform 300ms ease-out;
+        box-shadow:
+          0 0.5px 1px rgba(32, 34, 32, 0.14),
+          0 1px 2px rgba(32, 34, 32, 0.12);
+        transition: box-shadow 240ms cubic-bezier(0.23, 1, 0.32, 1);
       }
-      .cardwrap:hover .lcard, .lcard:focus-visible { transform: translateY(-4px); }
       .cardwrap:hover .plate, .cardwrap:focus-within .plate { transform: translate(12px, 12px); opacity: 1; }
       .lcard--dark { background: #111212; color: #fafaf8; border: 1px solid rgba(250, 250, 248, 0.14); }
       .lcard--light { background: var(--graphite); color: var(--ink); border: 1px solid rgba(32, 34, 32, 0.12); }
+      .lcard--dark:is(.is-lifted),
+      .cardwrap:hover .lcard--dark { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28), 0 4px 10px rgba(0, 0, 0, 0.24), 0 14px 30px rgba(0, 0, 0, 0.22); }
+      .lcard--light.is-lifted,
+      .cardwrap:hover .lcard--light { box-shadow: 0 1px 2px rgba(32, 34, 32, 0.16), 0 4px 10px rgba(32, 34, 32, 0.12), 0 14px 30px rgba(32, 34, 32, 0.1); }
       .lcard:focus-visible { outline-color: #267dff; }
 
       .card-head { display: flex; align-items: center; gap: 12px; position: relative; z-index: 2; }
@@ -176,8 +191,8 @@
       }
       @media (prefers-reduced-motion: reduce) {
         .lcard, .plate, .btn-open, .arrow { transition: none !important; }
-        .cardwrap:hover .lcard, .cardwrap:hover .plate, .cardwrap:focus-within .plate { transform: none; opacity: 0; }
-        .cardwrap:hover .lcard { transform: none; }
+        .cardwrap:hover .plate, .cardwrap:focus-within .plate { transform: translate(6px, 6px); opacity: 1; }
+        .cardwrap { transform: none !important; }
       }
     </style>
     <noscript>
@@ -391,7 +406,63 @@
           for (var i = 0; i < 3; i++) {
             this.boxes.push({ x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, alpha: 0, on: false })
           }
+          // Pointer tilt: spring-integrated rotateX/rotateY plus a lift, applied to the card
+          // and its plate together so the shadow swings with the card.
+          this.wrap = root.closest('.cardwrap') || root
+          this.tilt = { rx: 0, ry: 0, ty: 0, vrx: 0, vry: 0, vty: 0, trx: 0, try: 0, tty: 0, raf: 0, stamp: 0 }
+          this._tiltStep = this._tiltStep.bind(this)
           this._bind()
+        }
+
+        FieldCard.prototype._kickTilt = function () {
+          if (this.tilt.raf) return
+          this.tilt.stamp = performance.now()
+          this.tilt.raf = requestAnimationFrame(this._tiltStep)
+        }
+
+        FieldCard.prototype._tiltStep = function (now) {
+          var t = this.tilt
+          var dt = Math.min((now - (t.stamp || now)) / 1000, 1 / 30)
+          t.stamp = now
+          var moving = false
+          var axes = [
+            ['rx', 'trx', 'vrx'],
+            ['ry', 'try', 'vry'],
+            ['ty', 'tty', 'vty'],
+          ]
+          for (var i = 0; i < axes.length; i++) {
+            var key = axes[i][0], target = axes[i][1], velocity = axes[i][2]
+            var acc = -300 * (t[key] - t[target]) - 34 * t[velocity]
+            t[velocity] += acc * dt
+            t[key] += t[velocity] * dt
+            if (Math.abs(t[key] - t[target]) > 0.01 || Math.abs(t[velocity]) > 0.01) moving = true
+          }
+          this.wrap.style.setProperty('--rx', t.rx.toFixed(3) + 'deg')
+          this.wrap.style.setProperty('--ry', t.ry.toFixed(3) + 'deg')
+          this.wrap.style.setProperty('--ty', t.ty.toFixed(2) + 'px')
+          t.raf = moving ? requestAnimationFrame(this._tiltStep) : 0
+        }
+
+        FieldCard.prototype._aimTilt = function (clientX, clientY, active) {
+          var t = this.tilt
+          if (!active) {
+            t.trx = 0; t.try = 0; t.tty = 0
+            this.root.classList.remove('is-lifted')
+            this._kickTilt()
+            return
+          }
+          var rect = this.wrap.getBoundingClientRect()
+          var x = (clientX - rect.left) / Math.max(1, rect.width)
+          var y = (clientY - rect.top) / Math.max(1, rect.height)
+          this.root.classList.add('is-lifted')
+          if (REDUCED.matches) {
+            t.trx = 0; t.try = 0; t.tty = 0
+          } else {
+            t.trx = 6 * (0.5 - y)
+            t.try = 6 * (x - 0.5)
+            t.tty = -6
+          }
+          this._kickTilt()
         }
 
         FieldCard.prototype._bind = function () {
@@ -401,10 +472,12 @@
           this.root.addEventListener('pointerenter', function (e) {
             self.pointer.inside = true
             self._onMove(e, true)
+            if (e.pointerType !== 'touch') self._aimTilt(e.clientX, e.clientY, true)
           })
           this.root.addEventListener('pointerleave', function () {
             self.pointer.inside = false
             self._maybeHideBoxes()
+            self._aimTilt(0, 0, false)
           })
           this.root.addEventListener('focusin', function () {
             self.focused = true
@@ -413,6 +486,7 @@
           this.root.addEventListener('focusout', function () {
             self.focused = false
             self._maybeHideBoxes()
+            self._aimTilt(0, 0, false)
           })
           new IntersectionObserver(function (es) {
             self.visible = es[0].isIntersecting
@@ -446,6 +520,7 @@
             this.pulse = 1
             p.anchorX = e.clientX; p.anchorY = e.clientY
           }
+          if (e.pointerType !== 'touch') this._aimTilt(e.clientX, e.clientY, true)
         }
 
         FieldCard.prototype._wantBoxes = function () {
