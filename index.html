@@ -19,7 +19,7 @@
     <meta property="og:image" content="https://shanelevs.github.io/share.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#fafaf8" />
-    <link rel="icon" type="image/png" href="https://github.com/ShaneLevs.png?size=64" />
+    <link rel="icon" type="image/png" href="/icons/avatar.png" />
     <style>
       /* Style reference: StyleKit "Quantized Line Field".
          Paper #fafaf8, graphite #eeeeeb, ink #202220, cobalt for marks.
@@ -59,7 +59,8 @@
       /* ---------- header ---------- */
       header.top { padding: 28px 0 0; }
       .top-row { display: flex; align-items: center; gap: 24px; }
-      .wordmark { font-family: var(--serif); font-size: 24px; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
+      .wordmark { display: inline-flex; align-items: center; gap: 11px; font-family: var(--serif); font-size: 24px; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
+      .brand-avatar { width: 32px; height: 32px; border-radius: 50%; display: block; flex: none; }
       .top-actions { margin-left: auto; display: flex; align-items: center; gap: 20px; }
       .top-actions .gh {
         display: inline-flex; align-items: center; min-height: 44px;
@@ -75,9 +76,7 @@
         margin: 0; font-family: var(--serif); font-weight: 400;
         font-size: clamp(40px, 5.2vw, 57px); line-height: 1.16; letter-spacing: -0.01em;
       }
-      .hero .intro { margin: 0; font-size: 15px; line-height: 1.8; color: var(--muted); max-width: 32ch; justify-self: end; padding-bottom: 8px; }
-      .hero .sub { margin: 28px 0 0; font-size: 17px; line-height: 1.75; max-width: 44em; }
-      .hero .sub .mono { font-family: var(--mono); font-size: 14px; color: var(--muted); }
+
 
       /* ---------- cards ---------- */
       .cards {
@@ -100,7 +99,7 @@
         transition: transform 300ms ease-out;
       }
       .cardwrap:hover .lcard, .lcard:focus-visible { transform: translateY(-4px); }
-      .cardwrap:hover .plate, .cardwrap:focus-within .plate { transform: translateY(12px); opacity: 1; }
+      .cardwrap:hover .plate, .cardwrap:focus-within .plate { transform: translate(12px, 12px); opacity: 1; }
       .lcard--dark { background: #111212; color: #fafaf8; border: 1px solid rgba(250, 250, 248, 0.14); }
       .lcard--light { background: var(--graphite); color: var(--ink); border: 1px solid rgba(32, 34, 32, 0.12); }
       .lcard:focus-visible { outline-color: #267dff; }
@@ -155,7 +154,6 @@
         .wrap { width: calc(100% - 40px); }
         .hero { padding-top: 48px; }
         .hero-grid { grid-template-columns: 1fr; align-items: start; }
-        .hero .intro { justify-self: start; padding-bottom: 0; }
         .lcard { min-height: 520px; padding: 22px 22px 24px; }
         .field-wrap { min-height: 280px; }
       }
@@ -177,7 +175,7 @@
 
     <header class="top">
       <div class="wrap top-row">
-        <a class="wordmark" href="/">ShaneLevs</a>
+        <a class="wordmark" href="/"><img class="brand-avatar" src="/icons/avatar.png" alt="" width="32" height="32" />ShaneLevs</a>
         <div class="top-actions">
           <a class="gh" href="https://github.com/ShaneLevs">GitHub ↗</a>
         </div>
@@ -189,9 +187,7 @@
         <div class="wrap">
           <div class="hero-grid">
             <h1>AgentDeck 与 GoodJob</h1>
-            <p class="intro">AgentDeck 支持 14 个 AI Agent；GoodJob 覆盖简历、投递与模拟面试。</p>
           </div>
-          <p class="sub">两个桌面产品的入口都在下面两张卡里：一个管 AI Agent 的配置，一个管求职的流程。点任意一张卡，去它的产品站。</p>
 
           <div class="cards" id="cards">
             <div class="cardwrap">
