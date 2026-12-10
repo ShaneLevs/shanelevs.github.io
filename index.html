@@ -133,18 +133,12 @@
       .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
       /* ---------- footer ---------- */
-      footer.closing { padding: 72px 0 0; }
-      .foot-links { display: flex; flex-wrap: wrap; gap: 10px 36px; padding: 28px 0; border-top: 1px solid var(--line); }
-      .foot-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; text-decoration: none; }
-      .foot-links a:hover { color: #2152e7; }
+      footer.closing { padding: 56px 0 0; }
       .legal {
         display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: center;
         padding: 20px 0 36px; border-top: 1px solid var(--line);
         font-size: 13px; color: var(--muted);
       }
-      .legal a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; }
-      .legal a:hover { color: var(--ink); }
-      .legal .right { margin-left: auto; }
 
       @media (max-width: 900px) {
         .cards { grid-template-columns: 1fr; }
@@ -261,15 +255,9 @@
 
     <footer class="closing">
       <div class="wrap">
-        <div class="foot-links">
-          <a href="/AgentDeck/">AgentDeck 产品站</a>
-          <a href="/GoodJob/">GoodJob 产品站</a>
-          <a href="https://github.com/ShaneLevs">GitHub 主页 ↗</a>
-        </div>
         <div class="legal">
           <span>© 2026 Shane</span>
           <span>产品名与图标为各自权利人的商标</span>
-          <span class="right"><a href="#" id="toTop">回到顶部 ↑</a></span>
         </div>
       </div>
     </footer>
@@ -859,13 +847,6 @@
           })
         }
 
-        var toTop = document.getElementById('toTop')
-        if (toTop) {
-          toTop.addEventListener('click', function (e) {
-            e.preventDefault()
-            window.scrollTo({ top: 0, behavior: REDUCED.matches ? 'auto' : 'smooth' })
-          })
-        }
       })()
     </script>
   </body>
