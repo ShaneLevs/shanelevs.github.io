@@ -3,7 +3,7 @@
 账号根站主页，只展示两个产品：[AgentDeck](https://shanelevs.github.io/AgentDeck/) 与 [GoodJob](https://shanelevs.github.io/GoodJob/)。
 
 - `index.html`：个人主页（纸面编辑风，两张产品卡链到各自产品站）。纯静态单文件，无构建、无外部字体。
-- `icons/goodjob.png`：GoodJob 图标的高清副本（源自 `GoodJob/build/icon.png` 缩至 256px），主页里用。AgentDeck 图标直接引用项目站的 `/AgentDeck/icons/logo.png`。
+- `icons/bee.png`：GoodJob 的蜜蜂标记（源自 GoodJob 仓库的蜜蜂 SVG，已去掉背景方块，栅格化为 320px 透明 PNG），主页里用。AgentDeck 图标直接引用项目站的 `/AgentDeck/icons/logo.png`。
 - `404.html`：GitHub Pages 的项目站路径区分大小写，`/agentdeck/**`、`/goodjob/**` 会在边缘节点直接 404，到不了各自项目站的 404 页。这里用账号级自定义 404 把仓库名大小写写错的链接改写到正确大小写（`/AgentDeck/**`、`/GoodJob/**`）；其他未命中的地址显示「页面不存在」并回到主页。新增项目站时，在 `404.html` 的 `routes` 数组里加一行即可。
 
 不要在这里放产品站内容，那部分由各产品仓库构建后部署到 `/<仓库名>/`。
