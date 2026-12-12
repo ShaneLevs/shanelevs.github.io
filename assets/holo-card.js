@@ -965,9 +965,9 @@ void main() {
     holo = createHoloCard(host, {
       source: cardFace.canvas,
       preset: 'bursts',
-      intensity: face === 'goodjob' ? 0.7 : 0.38,
+      intensity: 0,
       scale: 1,
-      edgeSparkle: 0.6,
+      edgeSparkle: 0,
       frame: 4,
       glare: 0.4,
       foilColor: '#e2e6ec',
