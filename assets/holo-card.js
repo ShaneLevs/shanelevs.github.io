@@ -311,7 +311,7 @@ void main() {
 
   function createHoloCard(host, options) {
     var opts = {
-      preset: 'glitter',
+      preset: 'bursts',
       intensity: 0.85,
       scale: 1,
       edgeSparkle: 0.8,
@@ -734,15 +734,6 @@ void main() {
       rounded(bctx, 18, 18, FACE_W - 36, FACE_H - 36, 22)
       bctx.stroke()
 
-      bctx.fillStyle = muted
-      bctx.font = '500 13px ui-monospace, "SF Mono", Menlo, monospace'
-      bctx.textAlign = 'left'
-      if (bctx.letterSpacing !== undefined) bctx.letterSpacing = '2px'
-      bctx.fillText(config.kicker || 'DESKTOP APP', 44, 62)
-      bctx.textAlign = 'right'
-      bctx.fillText('2026', FACE_W - 44, 62)
-      bctx.letterSpacing = '0px'
-
       bctx.textAlign = 'center'
       bctx.fillStyle = ink
       bctx.font = '600 52px Georgia, "Songti SC", "STSong", serif'
@@ -752,35 +743,6 @@ void main() {
       bctx.font = '400 22px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif'
       bctx.fillText(config.slogan, FACE_W / 2, 682)
 
-      bctx.strokeStyle = line
-      bctx.lineWidth = 1
-      bctx.beginPath()
-      bctx.moveTo(44, 726)
-      bctx.lineTo(FACE_W - 44, 726)
-      bctx.stroke()
-
-      bctx.font = '500 12px ui-monospace, "SF Mono", Menlo, monospace'
-      bctx.fillStyle = muted
-      bctx.textAlign = 'left'
-      var meta = config.meta || []
-      var xs = [44, 240, 436]
-      for (var m = 0; m < meta.length && m < 3; m++) {
-        if (bctx.letterSpacing !== undefined) bctx.letterSpacing = '1.5px'
-        bctx.textAlign = m === 2 ? 'right' : 'left'
-        bctx.fillText(meta[m], m === 2 ? FACE_W - 44 : xs[m], 764)
-      }
-      bctx.letterSpacing = '0px'
-
-      bctx.fillStyle = accent
-      bctx.beginPath()
-      bctx.arc(44, 802, 4, 0, Math.PI * 2)
-      bctx.fill()
-      bctx.fillStyle = muted
-      bctx.font = '500 11px ui-monospace, "SF Mono", Menlo, monospace'
-      bctx.textAlign = 'left'
-      if (bctx.letterSpacing !== undefined) bctx.letterSpacing = '1.6px'
-      bctx.fillText(config.footer || '', 58, 807)
-      bctx.letterSpacing = '0px'
     }
 
     var buildDots = function () {
@@ -977,22 +939,24 @@ void main() {
     var cfg = face === 'goodjob'
       ? {
           theme: 'light',
-          kicker: 'JOB AGENT',
           name: 'GoodJob',
           slogan: '求职的事，留在本机做。',
-          meta: ['LOCAL FIRST', 'MACOS · WIN', 'DATA STAYS'],
-          footer: 'PRIVATE BY DEFAULT',
           logo: '/icons/goodjob-bee.svg',
+          repo: 'https://github.com/ShaneLevs/GoodJob',
+          repoLabel: '@ShaneLevs/GoodJob',
+          site: '/GoodJob/',
+          siteLabel: '产品站',
           accent: '#2152e7'
         }
       : {
           theme: 'dark',
-          kicker: 'DESKTOP APP',
           name: 'AgentDeck',
           slogan: '一个地方，管好所有 Agent。',
-          meta: ['14 AGENTS', 'MCP · SKILL', 'MACOS · WIN'],
-          footer: 'ONE DECK',
           logo: '/icons/agentdeck-logo.svg',
+          repo: 'https://github.com/ShaneLevs/AgentDeck',
+          repoLabel: '@ShaneLevs/AgentDeck',
+          site: '/AgentDeck/',
+          siteLabel: '产品站',
           accent: '#2152e7'
         }
     var holo = null
@@ -1000,9 +964,8 @@ void main() {
     var cardFace = createCardFace(cfg)
     holo = createHoloCard(host, {
       source: cardFace.canvas,
-      mask: cardFace.mask,
-      preset: 'glitter',
-      intensity: 0.45,
+      preset: 'bursts',
+      intensity: face === 'goodjob' ? 0.7 : 0.38,
       scale: 1,
       edgeSparkle: 0.6,
       frame: 4,
@@ -1016,6 +979,29 @@ void main() {
       onTick: cardFace.step,
       onPointer: cardFace.setPointer
     })
+
+    host.setAttribute('data-theme', cfg.theme)
+    var faceEl = host.querySelector('.holo-card__face--front')
+    if (faceEl) {
+      var links = document.createElement('div')
+      links.className = 'holo-card__links'
+
+      var repo = document.createElement('a')
+      repo.className = 'holo-card__link'
+      repo.href = cfg.repo
+      repo.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>'
+      repo.appendChild(document.createTextNode(cfg.repoLabel))
+
+      var site = document.createElement('a')
+      site.className = 'holo-card__link holo-card__link--site'
+      site.href = cfg.site
+      site.innerHTML = '<span></span><span aria-hidden="true">→</span>'
+      site.firstChild.textContent = cfg.siteLabel
+
+      links.appendChild(repo)
+      links.appendChild(site)
+      faceEl.appendChild(links)
+    }
   }
 
   function init() {

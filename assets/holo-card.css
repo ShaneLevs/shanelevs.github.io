@@ -10,25 +10,40 @@
   min-width: 0;
 }
 .cards > * { min-width: 0; }
-.hc-link {
-  display: block;
-  width: min(100%, 432px);
-  text-decoration: none;
-  border-radius: 20px;
-}
-.hc-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
-.hc-meta {
+.holo-card__links {
+  position: absolute;
+  left: 38px;
+  right: 38px;
+  bottom: 22px;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  width: min(100%, 432px);
-  font: 500 13px/1.4 var(--mono);
-  color: var(--muted);
-  letter-spacing: 0.02em;
+  gap: 14px;
+  padding-top: 11px;
+  border-top: 1px solid;
+  font: 500 13px/1.3 var(--mono);
+  letter-spacing: 0.01em;
 }
-.hc-meta a { text-decoration: none; }
-.hc-meta a:hover { color: #2152e7; }
+.holo-card[data-theme="dark"] .holo-card__links {
+  color: #fafaf8;
+  border-color: rgba(250, 250, 248, 0.18);
+}
+.holo-card[data-theme="light"] .holo-card__links {
+  color: #202220;
+  border-color: rgba(32, 34, 32, 0.18);
+}
+.holo-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.holo-card__link svg { width: 14px; height: 14px; display: block; }
+.holo-card__link:hover { color: #2152e7; }
+.holo-card__link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
 @media (max-width: 520px) {
-  .hc-meta { font-size: 12px; }
+  .holo-card__links { left: 28px; right: 28px; bottom: 18px; font-size: 12px; }
 }
