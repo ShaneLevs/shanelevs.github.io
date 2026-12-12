@@ -75,7 +75,8 @@
     tiltStrength: 12,
     parallax: 8,
     intro: true,
-    statusColor: '#22c55e'
+    statusColor: '#22c55e',
+    iconUrl: ''
   }
 
   function mount(root, options) {
@@ -100,11 +101,12 @@
     style.setProperty('--pc-glare', clamp(opts.glare, 0, 1))
     style.setProperty('--pc-parallax', Math.max(0, opts.parallax) + 'px')
     style.setProperty('--pc-status', opts.statusColor)
+    var iconUrl = opts.iconUrl || ''
     style.setProperty('--pc-grain', GRAIN)
-    style.setProperty('--pc-pattern', 'linear-gradient(#000, #000)')
-    style.setProperty('--pc-pattern-size', '100% 100%')
-    style.setProperty('--pc-holo-gain', 0.75)
-    style.setProperty('--pc-holo-detail', 0)
+    style.setProperty('--pc-pattern', iconUrl ? 'url("' + iconUrl + '")' : 'linear-gradient(#000, #000)')
+    style.setProperty('--pc-pattern-size', iconUrl ? '180% auto' : '100% 100%')
+    style.setProperty('--pc-holo-gain', iconUrl ? 1.25 : 0.75)
+    style.setProperty('--pc-holo-detail', iconUrl && foil === 'dark' ? 1 : 0)
 
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     var size = { width: root.offsetWidth, height: root.offsetHeight }
@@ -262,20 +264,23 @@
     for (var i = 0; i < nodes.length; i++) {
       var root = nodes[i]
       var d = root.dataset
-      mount(root, {
+      window.ProfileCards.push(mount(root, {
         theme: d.theme === 'light' ? 'light' : 'dark',
+        backdropColor: d.backdrop || '',
         radius: d.radius ? parseFloat(d.radius) : 16,
         holo: d.holo ? parseFloat(d.holo) : 0.8,
         glare: d.glare ? parseFloat(d.glare) : 0.5,
         tiltStrength: d.tilt ? parseFloat(d.tilt) : 12,
         parallax: d.parallax ? parseFloat(d.parallax) : 8,
         intro: d.intro !== 'false',
-        statusColor: d.statusColor || '#22c55e'
-      })
+        statusColor: d.statusColor || '#22c55e',
+        iconUrl: d.pattern || ''
+      }))
     }
   }
 
   window.ProfileCard = { mount: mount }
+  window.ProfileCards = []
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init)
