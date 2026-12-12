@@ -155,6 +155,14 @@
         font-size: 13px; color: var(--muted);
       }
 
+      /* ---------- gradient ASCII backdrop ---------- */
+      .ascii-bg {
+        position: fixed; inset: 0; z-index: 0;
+        pointer-events: none; overflow: hidden;
+      }
+      .ascii-bg canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+      header.top, main, footer.closing { position: relative; z-index: 1; }
+
       /* ---------- overlay scrollbar (custom, no layout width) ---------- */
       @media (pointer: fine) {
         html { scrollbar-width: none; }
@@ -204,6 +212,8 @@
   </head>
   <body>
     <a class="skip-link" href="#cards">跳到产品卡</a>
+
+    <div class="ascii-bg" id="asciiBg" aria-hidden="true"></div>
 
     <header class="top">
       <div class="wrap top-row">
@@ -1063,6 +1073,49 @@
         })
 
         update()
+      })()
+    </script>
+    <script src="/assets/gradient-ascii.js"></script>
+    <script>
+      /* Gradient ASCII backdrop, full bleed. */
+      ;(function () {
+        'use strict'
+        var host = document.getElementById('asciiBg')
+        if (!host) return
+        if (!window.GradientASCII) {
+          host.remove()
+          return
+        }
+
+        var config = {
+          colors: ['#1e3fd8', '#f6f8ff', '#a5d8ff', '#38bdf8'],
+          lightMode: false,
+          shape: 'horizon',
+          characters: ' =+xX0S8#@',
+          cellSize: 18,
+          density: 0.8,
+          glyphOpacity: 0.85,
+          gradientOpacity: 0.9,
+          glow: 0.2,
+          softness: 0.5,
+          flow: 0.5,
+          speed: 1,
+          flicker: 0.2,
+          grain: 0.08,
+          variation: 0,
+          scrambleRadius: 0.1,
+          clickEffect: 'wave',
+          intro: true,
+          dpr: 1.5
+        }
+
+        if (window.matchMedia('(max-width: 720px)').matches) {
+          config.cellSize = 14
+          config.density = 0.6
+          config.dpr = 1.25
+        }
+
+        if (!window.GradientASCII.mount(host, config)) host.remove()
       })()
     </script>
   </body>
