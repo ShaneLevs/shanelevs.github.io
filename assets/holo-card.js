@@ -16,6 +16,7 @@ void main() {
 precision highp float;
 
 uniform sampler2D uArt;
+uniform sampler2D uMask;
 uniform vec2 uSize;
 uniform float uAspect;
 uniform vec2 uTilt;
@@ -209,6 +210,7 @@ void main() {
   float pixel = 1.0 / uSize.x;
   float alpha = clamp(0.5 - outside / pixel, 0.0, 1.0);
   vec4 sampled = texture(uArt, uv);
+  float subject = texture(uMask, uv).a;
   if (uReady > 0.5) alpha *= sampled.a;
   if (alpha <= 0.0) {
     outColor = vec4(0.0);
@@ -263,13 +265,13 @@ void main() {
   vec3 foil = (layered ? tint : mix(tint, vec3(1.0), 0.12)) * (1.15 + 0.3 * sheen) + metal * glint * 1.2;
   float tilted = smoothstep(0.02, 0.21, length(sin(uTilt)));
   float awake = mix(0.2, 1.0, tilted);
-  float strength = uIntensity * f.mask * (1.0 - frame) * awake;
+  float strength = uIntensity * f.mask * (1.0 - frame) * awake * subject;
   float band = uPreset == 5 ? spoke : layered ? 0.25 + 0.75 * smoothstep(0.3, 0.95, 0.5 + 0.5 * cos(phase * TAU * 0.5 + 1.3)) : 1.0;
   vec3 color = layered
     ? 1.0 - (1.0 - art) * (1.0 - clamp(foil * look.w * band * strength, 0.0, 1.0))
     : mix(art, foil, clamp(strength * look.w, 0.0, 1.0));
-  color += sparkles(p, halfway, sweep, mix(0.55, 1.0, tilted)) * uEdge * frame;
-  color += uFoil * sheen * 0.12 * frame;
+  color += sparkles(p, halfway, sweep, mix(0.55, 1.0, tilted)) * uEdge * frame * subject;
+  color += uFoil * sheen * 0.12 * frame * subject;
   color += vec3(sheen * 0.07 + shine * 0.3) * uGlare;
   color = pow(clamp(color, 0.0, 1.0), vec3(1.0 / 2.2));
   outColor = vec4(color * alpha, alpha);
@@ -323,6 +325,7 @@ void main() {
       idle: true,
       shadow: true,
       source: null,
+      mask: null,
       onTick: null,
       onPointer: null
     }
@@ -370,6 +373,7 @@ void main() {
     var buffer = null
     var uniforms = {}
     var textureReady = false
+    var maskTexture = null
 
     if (gl) {
       var vertex = compile(gl, gl.VERTEX_SHADER, VERTEX)
@@ -400,7 +404,14 @@ void main() {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]))
-        var names = ['uArt', 'uSize', 'uAspect', 'uTilt', 'uLight', 'uDistance', 'uPreset', 'uIntensity', 'uScale', 'uEdge', 'uFrame', 'uRadius', 'uGlare', 'uFoil', 'uReady']
+        maskTexture = gl.createTexture()
+        gl.bindTexture(gl.TEXTURE_2D, maskTexture)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]))
+        var names = ['uArt', 'uMask', 'uSize', 'uAspect', 'uTilt', 'uLight', 'uDistance', 'uPreset', 'uIntensity', 'uScale', 'uEdge', 'uFrame', 'uRadius', 'uGlare', 'uFoil', 'uReady']
         for (var n = 0; n < names.length; n++) uniforms[names[n]] = gl.getUniformLocation(program, names[n])
       }
     }
@@ -432,6 +443,9 @@ void main() {
       gl.activeTexture(gl.TEXTURE0)
       gl.bindTexture(gl.TEXTURE_2D, texture)
       gl.uniform1i(uniforms.uArt, 0)
+      gl.activeTexture(gl.TEXTURE1)
+      gl.bindTexture(gl.TEXTURE_2D, maskTexture)
+      gl.uniform1i(uniforms.uMask, 1)
       gl.uniform2f(uniforms.uSize, w, h)
       gl.uniform1f(uniforms.uAspect, h / w)
       gl.uniform2f(uniforms.uTilt, (state.tiltX * Math.PI) / 180, ((state.tiltY + state.turn) * Math.PI) / 180)
@@ -447,6 +461,16 @@ void main() {
       gl.uniform3f(uniforms.uFoil, settings.foil[0], settings.foil[1], settings.foil[2])
       gl.uniform1f(uniforms.uReady, textureReady ? 1 : 0)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
+    }
+
+    var uploadMask = function () {
+      if (!gl || !maskTexture || !opts.mask) return
+      try {
+        gl.bindTexture(gl.TEXTURE_2D, maskTexture)
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, opts.mask)
+      } catch (err) {}
     }
 
     var upload = function () {
@@ -576,12 +600,14 @@ void main() {
     visibility.observe(host)
 
     if (opts.source) upload()
+    uploadMask()
     resize()
 
     return {
       wake: wake,
       invalidate: function () {
         if (!alive) return
+        uploadMask()
         upload()
         wake()
       },
@@ -635,16 +661,31 @@ void main() {
     var logoReady = false
     var logoAspect = config.aspect || 1
     var dots = null
-    var cols = 118
+    var cols = 168
     var rows = Math.round((cols * artH) / artW)
 
-    var pointer = { x: 0.5, y: 0.5, inside: false, has: false }
-    var reveal = 0
-    var revealTarget = 0
-    var lastX = 0.5
-    var lastY = 0.5
+    var pointer = { x: 0.5, y: 0.5, inside: false }
     var dirty = true
     var time = 0
+    var trail = []
+    var revealRadius = 170
+    var softness = 0.6
+    var linger = 1
+    var revealAcc = 0
+    var strengthBuf = null
+    var bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+    var maskCanvas = document.createElement('canvas')
+    maskCanvas.width = FACE_W
+    maskCanvas.height = FACE_H
+    var maskCtx = maskCanvas.getContext('2d')
+    var revealCanvas = document.createElement('canvas')
+    revealCanvas.width = FACE_W
+    revealCanvas.height = FACE_H
+    var rctx = revealCanvas.getContext('2d')
+    var gridCanvas = document.createElement('canvas')
+    gridCanvas.width = cols
+    gridCanvas.height = rows
+    var gridCtx = gridCanvas.getContext('2d')
 
     var rounded = function (c, x, y, w, h, r) {
       c.beginPath()
@@ -758,6 +799,7 @@ void main() {
         var a = data[i * 4 + 3] / 255
         if (a < 0.12) { lum[i] = -1; continue }
         var l = (0.2126 * data[i * 4] + 0.7152 * data[i * 4 + 1] + 0.0722 * data[i * 4 + 2]) / 255
+        l = Math.min(1, Math.max(0, (l - 0.5) * 1.15 + 0.5))
         lum[i] = Math.min(1, l * 0.85 + a * 0.15)
       }
       dots = new Uint8Array(cols * rows)
@@ -793,29 +835,79 @@ void main() {
       }
     }
 
-    var drawReveal = function () {
-      if (!logoReady || reveal <= 0.01) return
-      var px = artX + lastX * artW
-      var py = artY + lastY * artH
-      var r = 140 * reveal
-      ctx.save()
-      ctx.beginPath()
-      ctx.arc(px, py, r, 0, Math.PI * 2)
-      ctx.clip()
+    var logoRect = function () {
       var fit = Math.min(artW / logoAspect, artH / 1) * 0.94
       var w = logoAspect * fit
       var h = fit
-      ctx.drawImage(logo, artX + (artW - w) / 2, artY + (artH - h) / 2, w, h)
-      ctx.restore()
+      return { x: artX + (artW - w) / 2, y: artY + (artH - h) / 2, w: w, h: h }
+    }
 
-      ctx.save()
-      ctx.globalAlpha = 0.9 * reveal
-      ctx.strokeStyle = rim
-      ctx.lineWidth = 2.5
-      ctx.beginPath()
-      ctx.arc(px, py, r, 0, Math.PI * 2)
-      ctx.stroke()
-      ctx.restore()
+    var buildMask = function () {
+      if (!logoReady) return
+      var r = logoRect()
+      maskCtx.clearRect(0, 0, FACE_W, FACE_H)
+      maskCtx.drawImage(logo, r.x, r.y, r.w, r.h)
+      maskCtx.globalCompositeOperation = 'source-in'
+      maskCtx.fillStyle = '#ffffff'
+      maskCtx.fillRect(0, 0, FACE_W, FACE_H)
+      maskCtx.globalCompositeOperation = 'source-over'
+    }
+
+    var drawReveal = function () {
+      if (!logoReady || !trail.length) return
+      if (!strengthBuf) strengthBuf = new Float32Array(cols * rows)
+      var buf = strengthBuf
+      buf.fill(0)
+      for (var i = 0; i < trail.length; i++) {
+        var p = trail[i]
+        var a = 1 - p.age / linger
+        if (a <= 0) continue
+        var r = revealRadius * (0.45 + 0.55 * a)
+        var cx = ((p.x - artX) / artW) * cols
+        var cy = ((p.y - artY) / artH) * rows
+        var rx = (r / artW) * cols
+        var ry = (r / artH) * rows
+        var x0 = Math.max(0, Math.floor(cx - rx))
+        var x1 = Math.min(cols - 1, Math.ceil(cx + rx))
+        var y0 = Math.max(0, Math.floor(cy - ry))
+        var y1 = Math.min(rows - 1, Math.ceil(cy + ry))
+        for (var y = y0; y <= y1; y++) {
+          for (var x = x0; x <= x1; x++) {
+            var dx = (x - cx) / rx
+            var dy = (y - cy) / ry
+            var d2 = dx * dx + dy * dy
+            if (d2 >= 1) continue
+            var f = (1 - Math.sqrt(d2)) * a
+            var idx = y * cols + x
+            if (f > buf[idx]) buf[idx] = f
+          }
+        }
+      }
+      var img = gridCtx.createImageData(cols, rows)
+      var data = img.data
+      var any = false
+      for (var yy = 0; yy < rows; yy++) {
+        for (var xx = 0; xx < cols; xx++) {
+          var sv = buf[yy * cols + xx]
+          if (sv <= 0.02) continue
+          var th = bayer[(yy % 4) * 4 + (xx % 4)] / 16
+          var on = sv >= 0.72 ? true : sv / 0.72 > th
+          if (!on) continue
+          data[(yy * cols + xx) * 4 + 3] = 255
+          any = true
+        }
+      }
+      if (!any) return
+      gridCtx.putImageData(img, 0, 0)
+
+      var r = logoRect()
+      rctx.clearRect(0, 0, FACE_W, FACE_H)
+      rctx.drawImage(logo, r.x, r.y, r.w, r.h)
+      rctx.globalCompositeOperation = 'destination-in'
+      rctx.imageSmoothingEnabled = false
+      rctx.drawImage(gridCanvas, artX, artY, artW, artH)
+      rctx.globalCompositeOperation = 'source-over'
+      ctx.drawImage(revealCanvas, 0, 0)
     }
 
     var draw = function () {
@@ -827,43 +919,43 @@ void main() {
 
     var step = function (dt) {
       var changed = false
-      time += dt
-      revealTarget = pointer.inside ? 1 : 0
-      if (Math.abs(revealTarget - reveal) > 0.003) {
-        var k = 1 - Math.exp(-dt * (revealTarget > reveal ? 9 : 4.5))
-        reveal += (revealTarget - reveal) * k
-        changed = true
-      } else if (reveal !== revealTarget) {
-        reveal = revealTarget
+      var i
+      for (i = 0; i < trail.length; i++) {
+        trail[i].age += dt
         changed = true
       }
-      if (pointer.inside) {
-        if (pointer.x !== lastX || pointer.y !== lastY) {
-          lastX = pointer.x
-          lastY = pointer.y
-          changed = true
-        }
-      }
-      if (changed || dirty) {
-        draw()
-        dirty = false
-        return true
-      }
-      return false
+      while (trail.length && trail[0].age > linger) trail.shift()
+      if (dirty) changed = true
+      if (!changed) return false
+      revealAcc += dt
+      if (trail.length && revealAcc < 1 / 30) return false
+      revealAcc = 0
+      draw()
+      dirty = false
+      return true
     }
 
     var setPointer = function (nx, ny, inside) {
       pointer.inside = inside
-      if (inside) {
-        pointer.x = nx
-        pointer.y = ny
+      if (!inside) return
+      pointer.x = nx
+      pointer.y = ny
+      var x = nx * FACE_W
+      var y = ny * FACE_H
+      var last = trail[trail.length - 1]
+      if (last && Math.hypot(x - last.x, y - last.y) < 5) {
+        last.age = 0
+        return
       }
+      trail.push({ x: x, y: y, age: 0 })
+      if (trail.length > 36) trail.shift()
       dirty = true
     }
 
     logo.onload = function () {
       logoReady = true
       buildDots()
+      buildMask()
       draw()
       if (config.onArt) config.onArt()
     }
@@ -874,6 +966,7 @@ void main() {
 
     return {
       canvas: canvas,
+      mask: maskCanvas,
       setPointer: setPointer,
       step: step
     }
@@ -907,6 +1000,7 @@ void main() {
     var cardFace = createCardFace(cfg)
     holo = createHoloCard(host, {
       source: cardFace.canvas,
+      mask: cardFace.mask,
       preset: 'glitter',
       intensity: 0.45,
       scale: 1,
