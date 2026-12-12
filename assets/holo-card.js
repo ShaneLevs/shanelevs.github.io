@@ -940,7 +940,7 @@ void main() {
       ? {
           theme: 'light',
           name: 'GoodJob',
-          slogan: '求职的事，留在本机做。',
+          slogan: '求职的事，都可以找我。',
           logo: '/icons/goodjob-bee.svg',
           repo: 'https://github.com/ShaneLevs/GoodJob',
           repoLabel: '@ShaneLevs/GoodJob',
@@ -951,7 +951,7 @@ void main() {
       : {
           theme: 'dark',
           name: 'AgentDeck',
-          slogan: '一个地方，管好所有 Agent。',
+          slogan: '一个地方，管好网关和Agent。',
           logo: '/icons/agentdeck-logo.svg',
           repo: 'https://github.com/ShaneLevs/AgentDeck',
           repoLabel: '@ShaneLevs/AgentDeck',
