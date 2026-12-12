@@ -20,6 +20,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#fafaf8" />
     <link rel="icon" type="image/png" href="/icons/avatar.png" />
+    <link rel="stylesheet" href="/assets/profile-card.css" />
     <style>
       /* Style reference: StyleKit "Quantized Line Field".
          Paper #fafaf8, graphite #eeeeeb, ink #202220, cobalt for marks.
@@ -232,66 +233,106 @@
           </div>
 
           <div class="cards" id="cards">
-            <div class="cardwrap">
-              <div class="plate plate--on-dark" aria-hidden="true"></div>
+            <div class="pc-slot">
               <article
-                class="lcard lcard--dark"
-                tabindex="0"
-                data-field-card
-                data-seed="7"
-                data-line="#fafaf8"
-                data-detect="#4eaeff"
-                data-src="/AgentDeck/icons/logo.png"
-                data-fallback="/AgentDeck/icons/logo.png"
+                class="profile-card"
+                data-profile-card
+                data-theme="dark"
+                data-radius="20"
+                data-holo="0.5"
+                data-glare="0.35"
+                data-tilt="10"
+                data-parallax="6"
                 aria-label="AgentDeck：统一管理 14 个 AI Agent 的 API 配置、用量统计、MCP 与 Skill 的桌面应用"
               >
-                <div class="card-head">
-                  <canvas class="mini" width="26" height="26" aria-hidden="true"></canvas>
-                  <span class="name">AgentDeck</span>
-                </div>
-                <div class="field-wrap">
-                  <canvas class="field" aria-hidden="true"></canvas>
-                  <div class="field-fallback" hidden>
-                    <img src="/AgentDeck/icons/logo.png" alt="AgentDeck 图标" width="200" height="200" />
+                <div class="profile-card__body">
+                  <div class="profile-card__tile">
+                    <img
+                      class="profile-card__photo"
+                      src="/icons/agentdeck-logo.svg"
+                      alt=""
+                      width="1024"
+                      height="1024"
+                      loading="lazy"
+                      draggable="false"
+                    />
+                    <span class="profile-card__sheen" aria-hidden="true"></span>
+                    <span class="profile-card__holo" aria-hidden="true">
+                      <span class="profile-card__holo-glow"></span>
+                      <span class="profile-card__holo-shift"></span>
+                    </span>
+                    <span class="profile-card__scrim" aria-hidden="true"></span>
+                    <div class="profile-card__info">
+                      <h2 class="profile-card__name">AgentDeck</h2>
+                      <p class="profile-card__title">一个地方，管好所有 Agent。</p>
+                    </div>
+                    <span class="profile-card__tile-rim" aria-hidden="true"></span>
                   </div>
-                </div>
-                <p class="card-desc">统一管理 14 个 AI Agent 的 API 配置、用量统计、MCP 与 Skill；macOS、Windows 桌面版与 uTools 插件共用同一份数据。</p>
-                <p class="slogan">一个地方，管好所有 Agent。</p>
-                <div class="card-actions">
-                  <a class="btn-open" href="/AgentDeck/">打开 AgentDeck 产品站 <span class="arrow" aria-hidden="true">→</span></a>
-                  <a class="repo-link" href="https://github.com/ShaneLevs/AgentDeck">GitHub 仓库</a>
+                  <div class="profile-card__footer">
+                    <span class="profile-card__avatar">
+                      <img src="/icons/agentdeck-logo.svg" alt="" width="36" height="36" />
+                    </span>
+                    <div class="profile-card__meta">
+                      <a class="profile-card__handle" href="https://github.com/ShaneLevs/AgentDeck">@ShaneLevs/AgentDeck</a>
+                      <span class="profile-card__status">14 个 Agent · 配置 / 用量 / MCP</span>
+                    </div>
+                    <a class="profile-card__contact" href="/AgentDeck/">打开产品站 <span aria-hidden="true">→</span></a>
+                  </div>
+                  <span class="profile-card__glare" aria-hidden="true"></span>
+                  <span class="profile-card__shade" aria-hidden="true"></span>
+                  <span class="profile-card__rim" aria-hidden="true"></span>
                 </div>
               </article>
             </div>
 
-            <div class="cardwrap">
-              <div class="plate plate--on-light" aria-hidden="true"></div>
+            <div class="pc-slot">
               <article
-                class="lcard lcard--light"
-                tabindex="0"
-                data-field-card
-                data-seed="29"
-                data-line="#202220"
-                data-detect="#267dff"
-                data-src="/icons/bee.png"
-                data-fallback="/icons/bee.png"
+                class="profile-card"
+                data-profile-card
+                data-theme="light"
+                data-radius="20"
+                data-holo="0.5"
+                data-glare="0.35"
+                data-tilt="10"
+                data-parallax="6"
                 aria-label="GoodJob：本地优先的求职桌面 Agent，覆盖简历、岗位投递与模拟面试"
               >
-                <div class="card-head">
-                  <canvas class="mini" width="26" height="26" aria-hidden="true"></canvas>
-                  <span class="name">GoodJob</span>
-                </div>
-                <div class="field-wrap">
-                  <canvas class="field" aria-hidden="true"></canvas>
-                  <div class="field-fallback" hidden>
-                    <img src="/icons/bee.png" alt="GoodJob 蜜蜂图标" width="320" height="320" />
+                <div class="profile-card__body">
+                  <div class="profile-card__tile">
+                    <img
+                      class="profile-card__photo"
+                      src="/icons/goodjob-bee.svg"
+                      alt=""
+                      width="1024"
+                      height="1024"
+                      loading="lazy"
+                      draggable="false"
+                    />
+                    <span class="profile-card__sheen" aria-hidden="true"></span>
+                    <span class="profile-card__holo" aria-hidden="true">
+                      <span class="profile-card__holo-glow"></span>
+                      <span class="profile-card__holo-shift"></span>
+                    </span>
+                    <span class="profile-card__scrim" aria-hidden="true"></span>
+                    <div class="profile-card__info">
+                      <h2 class="profile-card__name">GoodJob</h2>
+                      <p class="profile-card__title">求职的事，留在本机做。</p>
+                    </div>
+                    <span class="profile-card__tile-rim" aria-hidden="true"></span>
                   </div>
-                </div>
-                <p class="card-desc">本地优先的求职桌面 Agent：简历、岗位投递、模拟面试与浏览器自动化，数据全部留在电脑上。</p>
-                <p class="slogan">求职的事，留在本机做。</p>
-                <div class="card-actions">
-                  <a class="btn-open" href="/GoodJob/">打开 GoodJob 产品站 <span class="arrow" aria-hidden="true">→</span></a>
-                  <a class="repo-link" href="https://github.com/ShaneLevs/GoodJob">GitHub 仓库</a>
+                  <div class="profile-card__footer">
+                    <span class="profile-card__avatar">
+                      <img src="/icons/goodjob-bee.svg" alt="" width="36" height="36" />
+                    </span>
+                    <div class="profile-card__meta">
+                      <a class="profile-card__handle" href="https://github.com/ShaneLevs/GoodJob">@ShaneLevs/GoodJob</a>
+                      <span class="profile-card__status">本地优先 · 数据留在本机</span>
+                    </div>
+                    <a class="profile-card__contact" href="/GoodJob/">打开产品站 <span aria-hidden="true">→</span></a>
+                  </div>
+                  <span class="profile-card__glare" aria-hidden="true"></span>
+                  <span class="profile-card__shade" aria-hidden="true"></span>
+                  <span class="profile-card__rim" aria-hidden="true"></span>
                 </div>
               </article>
             </div>
@@ -419,6 +460,7 @@
           // Pointer tilt: spring-integrated rotateX/rotateY plus a lift, applied to the card
           // and its plate together so the shadow swings with the card.
           this.wrap = root.closest('.cardwrap') || root
+          this.tiltOn = !root.hasAttribute('data-no-tilt')
           this.tilt = { rx: 0, ry: 0, ty: 0, vrx: 0, vry: 0, vty: 0, trx: 0, try: 0, tty: 0, raf: 0, stamp: 0 }
           this._tiltStep = this._tiltStep.bind(this)
           this._bind()
@@ -454,6 +496,7 @@
         }
 
         FieldCard.prototype._aimTilt = function (clientX, clientY, active) {
+          if (!this.tiltOn) return
           var t = this.tilt
           if (!active) {
             t.trx = 0; t.try = 0; t.tty = 0
@@ -1075,6 +1118,7 @@
         update()
       })()
     </script>
+    <script src="/assets/profile-card.js"></script>
     <script src="/assets/gradient-ascii.js"></script>
     <script>
       /* Gradient ASCII backdrop, full bleed. */
