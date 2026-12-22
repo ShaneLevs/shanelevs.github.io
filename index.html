@@ -18,20 +18,18 @@
     <meta property="og:url" content="https://shanelevs.github.io/" />
     <meta property="og:image" content="https://shanelevs.github.io/share.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#fafaf8" />
+    <meta name="theme-color" content="#16358a" />
     <link rel="icon" type="image/png" href="/icons/avatar.png" />
     <link rel="stylesheet" href="/assets/holo-card.css" />
     <style>
-      /* Style reference: StyleKit "Quantized Line Field".
-         Paper #fafaf8, graphite #eeeeeb, ink #202220, cobalt for marks.
-         One path sampled once into a 60x60 luminance field, drawn as
-         60 columns x 30 segments in four quantized line weights. */
+      /* Paper/ink editorial system, now over a wind-swept snow meadow.
+         The whole page fits one viewport: no scrolling, both product cards visible on arrival. */
       :root {
         --paper: #fafaf8;
         --graphite: #eeeeeb;
         --ink: #202220;
-        --muted: #686d68;
-        --line: rgba(32, 34, 32, 0.16);
+        --muted: #5c6468;
+        --line: rgba(32, 34, 32, 0.14);
         --serif: Georgia, "Times New Roman", "Songti SC", "STSong", "Noto Serif SC", serif;
         --sans: Arial, "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
         --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -39,11 +37,28 @@
       }
       * { box-sizing: border-box; }
       html, body { margin: 0; }
-      html { -webkit-text-size-adjust: 100%; }
+      html {
+        height: 100%;
+        -webkit-text-size-adjust: 100%;
+        overflow: hidden;
+      }
       body {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100svh;
+        overflow: hidden;
         font: 400 16px/1.65 var(--sans);
         color: var(--ink);
-        background: var(--paper);
+        /* Fallback before the baked dither frame paints (or if JS is off). */
+        background-color: #0a1c52;
+        background-image:
+          radial-gradient(110% 82% at 50% 62%, #e8f1ff 0%, #8fb2e8 20%, #416ac6 44%, #18378f 68%, #0a1c52 100%);
+        background-attachment: fixed;
+        /* Card size: fit both rows in the viewport. 0.716 is the card aspect ratio. */
+        --hc-size: min(432px, calc((100vh - 228px) * 0.716), calc((100vw - 48px - clamp(18px, 4vw, 64px)) / 2));
+        --hc-size: min(432px, calc((100svh - 228px) * 0.716), calc((100vw - 48px - clamp(18px, 4vw, 64px)) / 2));
       }
       a { color: inherit; }
       a:focus-visible, button:focus-visible, .lcard:focus-visible {
@@ -53,174 +68,168 @@
       .skip-link {
         position: absolute; left: 24px; top: -60px; z-index: 30;
         display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
-        background: var(--ink); color: var(--paper); text-decoration: none; border-radius: 8px;
+        background: #fff; color: #101828; text-decoration: none; border-radius: 8px;
       }
       .skip-link:focus { top: 12px; }
 
+      /* ---------- dithered photo background ---------- */
+      .dither-bg {
+        position: fixed; inset: 0; z-index: 0;
+        display: block; width: 100%; height: 100%;
+        object-fit: cover; object-position: center;
+        pointer-events: none;
+        opacity: 0; transition: opacity 220ms ease;
+      }
+      .dither-bg.is-ready { opacity: 1; }
+      /* Soft blue dusk scrim only at the top/bottom edges so chrome text stays readable
+         while the mid-frame keeps the photo's own colours. */
+      .scene-scrim {
+        position: fixed; inset: 0; z-index: 0;
+        pointer-events: none;
+        background:
+          linear-gradient(180deg,
+            rgba(5, 14, 38, 0.46) 0%,
+            rgba(5, 14, 38, 0.16) 9%,
+            rgba(5, 14, 38, 0) 24%,
+            rgba(5, 14, 38, 0) 74%,
+            rgba(5, 14, 38, 0.46) 100%),
+          radial-gradient(120% 95% at 50% 45%, rgba(5, 14, 38, 0) 58%, rgba(5, 14, 38, 0.22) 100%);
+      }
+
       /* ---------- header ---------- */
-      header.top { padding: 28px 0 0; }
+      header.top {
+        position: relative; z-index: 1; flex: none;
+        padding: clamp(10px, 2.4svh, 26px) 0 0;
+      }
       .top-row { display: flex; align-items: center; gap: 24px; }
-      .wordmark { display: inline-flex; align-items: center; gap: 11px; font-family: var(--serif); font-size: 24px; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
-      .brand-avatar { width: 32px; height: 32px; border-radius: 50%; display: block; flex: none; }
+      .wordmark {
+        display: inline-flex; align-items: center; gap: 11px;
+        font-family: var(--serif); font-size: clamp(20px, 2.6svh + 8px, 24px); font-weight: 700;
+        letter-spacing: -0.01em; text-decoration: none;
+        color: #fff;
+        text-shadow: 0 1px 14px rgba(2, 10, 30, 0.5);
+      }
+      .brand-avatar {
+        width: clamp(28px, 3.4svh, 32px); height: clamp(28px, 3.4svh, 32px);
+        border-radius: 50%; display: block; flex: none;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55), 0 2px 10px rgba(2, 10, 30, 0.35);
+      }
       .top-actions { margin-left: auto; display: flex; align-items: center; gap: 20px; }
       .top-actions .gh {
         display: inline-flex; align-items: center; min-height: 44px;
         font-size: 15px; text-decoration: none;
-        border-bottom: 1px solid var(--ink); padding-bottom: 1px;
+        color: #fff;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.68); padding-bottom: 1px;
+        text-shadow: 0 1px 12px rgba(2, 10, 30, 0.5);
       }
-      .top-actions .gh:hover { color: #2152e7; border-color: #2152e7; }
+      .top-actions .gh:hover { color: #ffe6a3; border-color: #ffe6a3; }
 
-      /* ---------- hero ---------- */
-      .hero { padding: 72px 0 8px; }
-      .hero-grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 24px; align-items: end; }
-      .hero h1 {
-        margin: 0; font-family: var(--serif); font-weight: 400;
-        font-size: clamp(40px, 5.2vw, 57px); line-height: 1.16; letter-spacing: -0.01em;
+      /* ---------- single-screen stage ---------- */
+      main {
+        position: relative; z-index: 1;
+        flex: 1 1 auto; min-height: 0;
+        display: flex;
       }
-
+      .hero {
+        flex: 1 1 auto; min-width: 0; min-height: 0;
+        display: flex; align-items: center;
+        padding: clamp(6px, 1.8svh, 20px) 0;
+      }
+      .hero .wrap { min-width: 0; }
 
       /* ---------- cards ---------- */
       .cards {
-        display: grid; grid-template-columns: 1fr 1fr; gap: 19px;
-        padding: 56px 0 0;
-        perspective: 900px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(18px, 4vw, 64px);
+        padding: 0;
+        justify-items: center;
+        align-items: start;
+        perspective: none;
       }
-      /* The card and its plate tilt together as one body: pointer tilt via rotateX/rotateY,
-         spring-integrated in JS, plus a lift. Shadows are offset stacks, never blur. */
-      .cardwrap {
-        position: relative;
-        --rx: 0deg; --ry: 0deg; --ty: 0px;
-        transform: translate3d(0, var(--ty), 0) rotateX(var(--rx)) rotateY(var(--ry));
-        transform-style: preserve-3d;
-        will-change: transform;
+      .cards > * { min-width: 0; }
+      .hero .holo-card {
+        width: min(var(--hc-w), var(--hc-size));
+        max-width: 100%;
       }
-      .plate {
-        position: absolute; inset: 0; border-radius: var(--r-card);
-        border: 1px solid rgba(32, 34, 32, 0.12);
-        transform: translateY(0); opacity: 0;
-        transition: transform 300ms ease-out, opacity 300ms ease-out;
+      .hc-slot {
+        display: flex; flex-direction: column; align-items: center;
+        gap: clamp(8px, 1.5svh, 16px); min-width: 0;
       }
-      .plate--on-dark { background: #eeeeeb; }
-      .plate--on-light { background: #111212; }
-      .lcard {
-        position: relative; display: flex; flex-direction: column;
-        min-height: 640px; padding: 26px 28px 28px;
-        border-radius: var(--r-card); overflow: hidden; isolation: isolate;
-        box-shadow:
-          0 0.5px 1px rgba(32, 34, 32, 0.14),
-          0 1px 2px rgba(32, 34, 32, 0.12);
-        transition: box-shadow 240ms cubic-bezier(0.23, 1, 0.32, 1);
+      .hc-slot .hc-meta { width: min(100%, var(--hc-size)); }
+      .hc-slot .hc-meta {
+        color: rgba(255, 255, 255, 0.92);
+        border-top-color: rgba(255, 255, 255, 0.32);
+        text-shadow: 0 1px 2px rgba(2, 10, 30, 0.78), 0 0 12px rgba(2, 10, 30, 0.6);
       }
-      .cardwrap:hover .plate, .cardwrap:focus-within .plate { transform: translate(12px, 12px); opacity: 1; }
-      .lcard--dark { background: #111212; color: #fafaf8; border: 1px solid rgba(250, 250, 248, 0.14); }
-      .lcard--light { background: var(--graphite); color: var(--ink); border: 1px solid rgba(32, 34, 32, 0.12); }
-      .lcard--dark:is(.is-lifted),
-      .cardwrap:hover .lcard--dark { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28), 0 4px 10px rgba(0, 0, 0, 0.24), 0 14px 30px rgba(0, 0, 0, 0.22); }
-      .lcard--light.is-lifted,
-      .cardwrap:hover .lcard--light { box-shadow: 0 1px 2px rgba(32, 34, 32, 0.16), 0 4px 10px rgba(32, 34, 32, 0.12), 0 14px 30px rgba(32, 34, 32, 0.1); }
-      .lcard:focus-visible { outline-color: #267dff; }
-
-      .card-head { display: flex; align-items: center; gap: 12px; position: relative; z-index: 2; }
-      .card-head canvas.mini { width: 26px; height: 26px; flex: none; }
-      .card-head .name { font-size: 17px; font-weight: 700; letter-spacing: 0.01em; }
-      .field-wrap { position: relative; flex: 1; min-height: 330px; margin: 18px 0 6px; }
-      .field-wrap canvas.field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-      .field-fallback { position: absolute; inset: 0; display: grid; place-items: center; }
-      .field-fallback img { width: 46%; max-width: 260px; height: auto; }
-      .field-fallback[hidden] { display: none; }
-      .card-desc { margin: 0 0 18px; font-size: 15px; line-height: 1.7; position: relative; z-index: 2; max-width: 34em; }
-      .lcard--dark .card-desc { color: rgba(250, 250, 248, 0.72); }
-      .lcard--light .card-desc { color: rgba(32, 34, 32, 0.66); }
-      .slogan { margin: 0 0 20px; font-size: clamp(26px, 2.6vw, 34px); font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; position: relative; z-index: 2; }
-      .card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; position: relative; z-index: 2; margin-top: auto; }
-      .btn-open {
-        display: inline-flex; align-items: center; min-height: 48px; padding: 12px 24px;
-        border-radius: 999px; font-size: 16px; font-weight: 700; text-decoration: none;
-        transition: transform 300ms ease-out;
+      .hc-meta a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+      .sr-only {
+        position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
       }
-      .lcard--dark .btn-open { background: #fafaf8; color: #111212; }
-      .lcard--light .btn-open { background: #202220; color: #fafaf8; }
-      .btn-open:hover { transform: translateY(-2px); }
-      .btn-open:active { transform: translateY(0); }
-      .card-actions .repo-link { display: inline-flex; align-items: center; min-height: 48px; font-size: 15px; text-decoration: none; }
-      .card-actions .repo-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-      .arrow { display: inline-block; transition: transform 300ms ease-out; }
-      a:hover .arrow { transform: translateX(3px); }
-      .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
       /* ---------- footer ---------- */
-      footer.closing { padding: 56px 0 0; }
+      footer.closing { position: relative; z-index: 1; flex: none; }
       .legal {
-        display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: center;
-        padding: 20px 0 36px; border-top: 1px solid var(--line);
-        font-size: 13px; color: var(--muted);
+        display: flex; flex-wrap: wrap; gap: 4px 32px; align-items: center;
+        padding: clamp(6px, 1.4svh, 14px) 0 clamp(10px, 2svh, 18px);
+        border-top: 1px solid rgba(255, 255, 255, 0.28);
+        font-size: 13px; color: rgba(255, 255, 255, 0.86);
+        text-shadow: 0 1px 2px rgba(2, 10, 30, 0.72), 0 0 12px rgba(2, 10, 30, 0.5);
       }
 
-      /* ---------- gradient ASCII backdrop ---------- */
-      .ascii-bg {
-        position: fixed; inset: 0; z-index: 0;
-        pointer-events: none; overflow: hidden;
-      }
-      .ascii-bg canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-      .pixel-snow {
-        position: fixed; inset: 0; z-index: 0;
-        width: 100%; height: 100%;
-        pointer-events: none;
-      }
-      header.top, main, footer.closing { position: relative; z-index: 1; }
-
-      /* ---------- overlay scrollbar (custom, no layout width) ---------- */
-      @media (pointer: fine) {
-        html { scrollbar-width: none; }
-        html::-webkit-scrollbar { width: 0; height: 0; }
-      }
-      .scrollbar {
-        position: fixed; top: 0; right: 0; height: 100%; width: 14px; z-index: 60;
-        pointer-events: none; opacity: 0; transition: opacity 350ms ease;
-      }
-      .scrollbar.is-visible { opacity: 1; }
-      .scrollbar__thumb {
-        position: absolute; right: 4px; top: 0; width: 6px; min-height: 36px;
-        border-radius: 999px; background: rgba(32, 34, 32, 0.3);
-        pointer-events: auto; cursor: grab; touch-action: none;
-        transition: width 200ms ease, background-color 200ms ease;
-      }
-      .scrollbar__thumb:hover, .scrollbar__thumb.is-dragging { width: 8px; background: rgba(32, 34, 32, 0.55); }
-      .scrollbar__thumb.is-dragging { cursor: grabbing; }
-      @media (pointer: coarse) { .scrollbar { display: none; } }
-      @media (prefers-reduced-motion: reduce) {
-        .scrollbar, .scrollbar__thumb { transition: none !important; }
+      /* short & wide windows: tighten chrome, keep both cards on screen */
+      @media (max-height: 560px) {
+        header.top { padding-top: 8px; }
+        .hero { padding: 4px 0; }
+        .top-actions .gh, .wordmark { min-height: 36px; }
+        .legal { font-size: 12px; padding: 5px 0 8px; }
+        .hc-slot { gap: 6px; }
+        body {
+          --hc-size: min(432px, calc((100vh - 168px) * 0.716), calc((100vw - 48px - clamp(18px, 4vw, 40px)) / 2));
+          --hc-size: min(432px, calc((100svh - 168px) * 0.716), calc((100vw - 48px - clamp(18px, 4vw, 40px)) / 2));
+        }
       }
 
-      @media (max-width: 900px) {
-        .cards { grid-template-columns: 1fr; }
-        .lcard { min-height: 560px; }
-      }
+      /* phones: stack the two cards when there is enough height, otherwise keep them side by side */
       @media (max-width: 650px) {
         .wrap { width: calc(100% - 40px); }
-        .hero { padding-top: 48px; }
-        .hero-grid { grid-template-columns: 1fr; align-items: start; }
-        .lcard { min-height: 520px; padding: 22px 22px 24px; }
-        .field-wrap { min-height: 280px; }
+        .top-actions .gh { font-size: 14px; }
+        .legal { font-size: 12px; gap: 4px 20px; }
+      }
+      @media (max-width: 650px) {
+        .hc-slot .hc-meta {
+          flex-wrap: wrap; justify-content: center;
+          gap: 2px 12px; padding-top: 8px;
+          font-size: clamp(9px, 2.7vw, 12px);
+        }
+        .hc-meta svg { width: 12px; height: 12px; }
+      }
+      @media (max-width: 560px) and (min-height: 720px) {
+        .cards { grid-template-columns: 1fr; gap: clamp(8px, 1.4svh, 14px); }
+        body {
+          --hc-size: min(calc((100vw - 48px) * 0.64), calc(((100vh - 196px) / 2 - 52px) * 0.716));
+          --hc-size: min(calc((100vw - 48px) * 0.64), calc(((100svh - 196px) / 2 - 52px) * 0.716));
+        }
+        .hc-slot .hc-meta { flex-wrap: nowrap; font-size: 12px; }
+        .hc-slot { gap: clamp(6px, 1.2svh, 12px); }
       }
       @media (prefers-reduced-motion: reduce) {
         .lcard, .plate, .btn-open, .arrow { transition: none !important; }
-        .cardwrap:hover .plate, .cardwrap:focus-within .plate { transform: translate(6px, 6px); opacity: 1; }
-        .cardwrap { transform: none !important; }
       }
     </style>
     <noscript>
       <style>
-        .field-fallback { display: grid !important; }
-        .field-fallback[hidden] { display: grid !important; }
+        /* No JS: hide the empty canvas and keep the CSS blue-hour gradient. */
+        .dither-bg { display: none; }
       </style>
     </noscript>
   </head>
   <body>
     <a class="skip-link" href="#cards">跳到产品卡</a>
 
-    <div class="ascii-bg" id="asciiBg" aria-hidden="true"></div>
-    <canvas class="pixel-snow" data-pixel-snow aria-hidden="true"></canvas>
+    <canvas class="dither-bg" id="ditherBg" aria-hidden="true"></canvas>
+    <div class="scene-scrim" aria-hidden="true"></div>
 
     <header class="top">
       <div class="wrap top-row">
@@ -234,9 +243,7 @@
     <main>
       <section class="hero">
         <div class="wrap">
-          <div class="hero-grid">
-            <h1 class="sr-only">AgentDeck 与 GoodJob</h1>
-          </div>
+          <h1 class="sr-only">AgentDeck 与 GoodJob</h1>
 
           <div class="cards" id="cards">
             <div class="hc-slot">
@@ -260,10 +267,6 @@
       </section>
     </main>
 
-    <div class="scrollbar" id="scrollbar" aria-hidden="true">
-      <div class="scrollbar__thumb" id="scrollbarThumb"></div>
-    </div>
-
     <footer class="closing">
       <div class="wrap">
         <div class="legal">
@@ -273,813 +276,7 @@
       </div>
     </footer>
 
-    <script>
-      ;(function () {
-        'use strict'
-        var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)')
-        var motionOn = !REDUCED.matches
-
-        /* ---------- shared value-noise table (xorshift, seed 7319) ---------- */
-        var NOISE_N = 128
-        var noiseTable = new Float32Array(NOISE_N * NOISE_N)
-        ;(function initNoise() {
-          var state = 7319 >>> 0
-          for (var i = 0; i < noiseTable.length; i++) {
-            state ^= state << 13
-            state ^= state >>> 17
-            state ^= state << 5
-            state >>>= 0
-            noiseTable[i] = (state / 4294967295) * 2 - 1
-          }
-        })()
-        function smooth(t) { return t * t * (3 - 2 * t) }
-        function valueNoise(x, y) {
-          var xi = Math.floor(x), yi = Math.floor(y)
-          var xf = x - xi, yf = y - yi
-          var x0 = ((xi % NOISE_N) + NOISE_N) % NOISE_N
-          var y0 = ((yi % NOISE_N) + NOISE_N) % NOISE_N
-          var x1 = (x0 + 1) % NOISE_N
-          var y1 = (y0 + 1) % NOISE_N
-          var u = smooth(xf), v = smooth(yf)
-          var a = noiseTable[y0 * NOISE_N + x0]
-          var b = noiseTable[y0 * NOISE_N + x1]
-          var c = noiseTable[y1 * NOISE_N + x0]
-          var d = noiseTable[y1 * NOISE_N + x1]
-          return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
-        }
-
-        /* ---------- sample a logo ONCE into a 60x60 luminance field ---------- */
-        function sampleField(img) {
-          var S = 300
-          var c = document.createElement('canvas')
-          c.width = S; c.height = S
-          var ctx = c.getContext('2d')
-          ctx.fillStyle = '#000'
-          ctx.fillRect(0, 0, S, S)
-          var fit = Math.min(S / img.naturalWidth, S / img.naturalHeight) * 0.86
-          var w = img.naturalWidth * fit, h = img.naturalHeight * fit
-          ctx.drawImage(img, (S - w) / 2, (S - h) / 2, w, h)
-          var data = ctx.getImageData(0, 0, S, S).data
-          var field = new Float32Array(3600)
-          var cell = S / 60
-          for (var gy = 0; gy < 60; gy++) {
-            for (var gx = 0; gx < 60; gx++) {
-              var sum = 0
-              var y0 = Math.floor(gy * cell), x0 = Math.floor(gx * cell)
-              for (var dy = 0; dy < 5; dy++) {
-                for (var dx = 0; dx < 5; dx++) {
-                  var px = x0 + dx, py = y0 + dy
-                  if (px >= S || py >= S) continue
-                  var o = (py * S + px) * 4
-                  sum += (0.2126 * data[o] + 0.7152 * data[o + 1] + 0.0722 * data[o + 2]) / 255
-                }
-              }
-              field[gy * 60 + gx] = sum / 25
-            }
-          }
-          c.width = 0; c.height = 0
-          return field
-        }
-
-        var TIER_W = [0.38, 1.12, 2.28, 3.8]
-        var TIER_A = [0.15, 0.64, 0.93, 1]
-
-        function FieldCard(root) {
-          this.root = root
-          this.canvas = root.querySelector('canvas.field')
-          this.ctx = this.canvas.getContext('2d')
-          this.mini = root.querySelector('canvas.mini')
-          this.fallback = root.querySelector('.field-fallback')
-          this.seed = parseFloat(root.getAttribute('data-seed')) || 0
-          this.lineColor = root.getAttribute('data-line') || '#202220'
-          this.detectColor = root.getAttribute('data-detect') || '#267dff'
-          this.field = null
-          this.w = 0; this.h = 0; this.dpr = 1
-          this.dx = new Float32Array(1800)
-          this.dy = new Float32Array(1800)
-          this.vx = new Float32Array(1800)
-          this.vy = new Float32Array(1800)
-          this.pulse = 0
-          this.pointer = { x: -9999, y: -9999, inside: false, anchorX: 0, anchorY: 0, clientX: 0, clientY: 0 }
-          this.wantX = new Float32Array(1800)
-          this.wantY = new Float32Array(1800)
-          this.focused = false
-          this.visible = false
-          this.running = false
-          this.raf = 0
-          this.lastT = 0
-          this.t = 0
-          this.lastScan = 0
-          this.scanAcc = new Float32Array(3600)
-          this.boxes = []
-          for (var i = 0; i < 3; i++) {
-            this.boxes.push({ x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, alpha: 0, on: false })
-          }
-          // Pointer tilt: spring-integrated rotateX/rotateY plus a lift, applied to the card
-          // and its plate together so the shadow swings with the card.
-          this.wrap = root.closest('.cardwrap') || root
-          this.tiltOn = !root.hasAttribute('data-no-tilt')
-          this.tilt = { rx: 0, ry: 0, ty: 0, vrx: 0, vry: 0, vty: 0, trx: 0, try: 0, tty: 0, raf: 0, stamp: 0 }
-          this._tiltStep = this._tiltStep.bind(this)
-          this._bind()
-        }
-
-        FieldCard.prototype._kickTilt = function () {
-          if (this.tilt.raf) return
-          this.tilt.stamp = performance.now()
-          this.tilt.raf = requestAnimationFrame(this._tiltStep)
-        }
-
-        FieldCard.prototype._tiltStep = function (now) {
-          var t = this.tilt
-          var dt = Math.min((now - (t.stamp || now)) / 1000, 1 / 30)
-          t.stamp = now
-          var moving = false
-          var axes = [
-            ['rx', 'trx', 'vrx'],
-            ['ry', 'try', 'vry'],
-            ['ty', 'tty', 'vty'],
-          ]
-          for (var i = 0; i < axes.length; i++) {
-            var key = axes[i][0], target = axes[i][1], velocity = axes[i][2]
-            var acc = -300 * (t[key] - t[target]) - 34 * t[velocity]
-            t[velocity] += acc * dt
-            t[key] += t[velocity] * dt
-            if (Math.abs(t[key] - t[target]) > 0.01 || Math.abs(t[velocity]) > 0.01) moving = true
-          }
-          this.wrap.style.setProperty('--rx', t.rx.toFixed(3) + 'deg')
-          this.wrap.style.setProperty('--ry', t.ry.toFixed(3) + 'deg')
-          this.wrap.style.setProperty('--ty', t.ty.toFixed(2) + 'px')
-          t.raf = moving ? requestAnimationFrame(this._tiltStep) : 0
-        }
-
-        FieldCard.prototype._aimTilt = function (clientX, clientY, active) {
-          if (!this.tiltOn) return
-          var t = this.tilt
-          if (!active) {
-            t.trx = 0; t.try = 0; t.tty = 0
-            this.root.classList.remove('is-lifted')
-            this._kickTilt()
-            return
-          }
-          var rect = this.wrap.getBoundingClientRect()
-          var x = (clientX - rect.left) / Math.max(1, rect.width)
-          var y = (clientY - rect.top) / Math.max(1, rect.height)
-          this.root.classList.add('is-lifted')
-          if (REDUCED.matches) {
-            t.trx = 0; t.try = 0; t.tty = 0
-          } else {
-            t.trx = 6 * (0.5 - y)
-            t.try = 6 * (x - 0.5)
-            t.tty = -6
-          }
-          this._kickTilt()
-        }
-
-        FieldCard.prototype._bind = function () {
-          var self = this
-          this.root.addEventListener('pointermove', function (e) { self._onMove(e) })
-          this.root.addEventListener('pointerdown', function (e) { self._onMove(e) })
-          this.root.addEventListener('pointerenter', function (e) {
-            self.pointer.inside = true
-            self._onMove(e, true)
-            if (e.pointerType !== 'touch') self._aimTilt(e.clientX, e.clientY, true)
-          })
-          this.root.addEventListener('pointerleave', function () {
-            self.pointer.inside = false
-            self._maybeHideBoxes()
-            self._aimTilt(0, 0, false)
-          })
-          this.root.addEventListener('focusin', function () {
-            self.focused = true
-            self._scan(true)
-          })
-          this.root.addEventListener('focusout', function () {
-            self.focused = false
-            self._maybeHideBoxes()
-            self._aimTilt(0, 0, false)
-          })
-          new IntersectionObserver(function (es) {
-            self.visible = es[0].isIntersecting
-            self._syncLoop()
-          }).observe(this.root)
-          new ResizeObserver(function () { self._resize() }).observe(this.canvas.parentElement)
-          var mq = window.matchMedia('(resolution: ' + window.devicePixelRatio + 'dppx)')
-          this._mq = mq
-          this._mqHandler = function () {
-            self._rebindMq()
-            self._resize()
-          }
-          if (mq.addEventListener) mq.addEventListener('change', this._mqHandler)
-        }
-
-        FieldCard.prototype._rebindMq = function () {
-          if (this._mq && this._mq.removeEventListener) this._mq.removeEventListener('change', this._mqHandler)
-          var mq = window.matchMedia('(resolution: ' + window.devicePixelRatio + 'dppx)')
-          this._mq = mq
-          var self = this
-          this._mqHandler = function () { self._rebindMq(); self._resize() }
-          if (mq.addEventListener) mq.addEventListener('change', this._mqHandler)
-        }
-
-        FieldCard.prototype._onMove = function (e, forcePulse) {
-          var p = this.pointer
-          p.clientX = e.clientX
-          p.clientY = e.clientY
-          var moved = Math.hypot(e.clientX - p.anchorX, e.clientY - p.anchorY)
-          if (forcePulse || moved > 1.5) {
-            this.pulse = 1
-            p.anchorX = e.clientX; p.anchorY = e.clientY
-          }
-          if (e.pointerType !== 'touch') this._aimTilt(e.clientX, e.clientY, true)
-        }
-
-        FieldCard.prototype._wantBoxes = function () {
-          return (this.pointer.inside || this.focused) && !!this.field
-        }
-
-        FieldCard.prototype._maybeHideBoxes = function () {
-          if (!this._wantBoxes()) {
-            for (var i = 0; i < this.boxes.length; i++) this.boxes[i].on = false
-          }
-        }
-
-        FieldCard.prototype._maybeScan = function () {
-          var now = performance.now()
-          if (this._wantBoxes() && (motionOn ? now - this.lastScan >= 100 : now - this.lastScan >= 100)) {
-            this._scan(false)
-          }
-        }
-
-        FieldCard.prototype._layout = function () {
-          var side = Math.min(this.w * 0.88, this.h * 0.96)
-          return {
-            side: side,
-            x0: (this.w - side) / 2,
-            y0: (this.h - side) / 2,
-            cell: side / 60,
-          }
-        }
-
-        FieldCard.prototype._adjLum = function (col, segRow, t) {
-          var lum = (this.field[(segRow * 2) * 60 + col] + this.field[(segRow * 2 + 1) * 60 + col]) / 2
-          var n = valueNoise(col * 0.15 + this.seed, segRow * 0.16 - t * 0.17)
-          return lum * 0.94 + n * 0.12 * (0.25 + lum * 0.75)
-        }
-
-        FieldCard.prototype._tierOf = function (v) {
-          return v < 0.12 ? 0 : v < 0.42 ? 1 : v < 0.89 ? 2 : 3
-        }
-
-        FieldCard.prototype._stepPhysics = function (dt) {
-          var L = this._layout()
-          var R = L.side / 4
-          var segH = L.side / 30
-          var p = this.pointer
-          var px = -9999, py = -9999
-          var active = this.pulse > 0.003 && p.inside
-          if (active) {
-            var rect = this.canvas.getBoundingClientRect()
-            px = p.clientX - rect.left
-            py = p.clientY - rect.top
-            p.x = px; p.y = py
-          }
-          for (var row = 0; row < 30; row++) {
-            for (var col = 0; col < 60; col++) {
-              var idx = row * 60 + col
-              var wantX = 0, wantY = 0
-              if (active) {
-                var bx = L.x0 + (col + 0.5) * L.cell
-                var by = L.y0 + (row + 0.5) * segH
-                var ddx = bx - px, ddy = by - py
-                var d = Math.sqrt(ddx * ddx + ddy * ddy)
-                if (d < R && d > 0.01) {
-                  var fall = 1 - d / R
-                  var mag = fall * fall * this.pulse * 25
-                  wantX = (ddx / d) * mag
-                  wantY = (ddy / d) * mag
-                }
-              }
-              this.wantX[idx] = wantX
-              this.wantY[idx] = wantY
-            }
-          }
-          var remaining = dt
-          while (remaining > 0) {
-            var h = Math.min(remaining, 1 / 30)
-            for (var i = 0; i < 1800; i++) {
-              var ax = 145 * (this.wantX[i] - this.dx[i]) - 19 * this.vx[i]
-              var ay = 145 * (this.wantY[i] - this.dy[i]) - 19 * this.vy[i]
-              this.vx[i] += ax * h
-              this.vy[i] += ay * h
-              this.dx[i] += this.vx[i] * h
-              this.dy[i] += this.vy[i] * h
-            }
-            remaining -= h
-          }
-          this.pulse *= Math.exp(-dt * 5.5)
-          if (this.pulse < 0.001) this.pulse = 0
-        }
-
-        FieldCard.prototype._stepBoxes = function (dt) {
-          var remaining = dt
-          while (remaining > 0) {
-            var h = Math.min(remaining, 1 / 120)
-            for (var i = 0; i < this.boxes.length; i++) {
-              var b = this.boxes[i]
-              var ax = 144 * (b.tx - b.x) - 24 * b.vx
-              var ay = 144 * (b.ty - b.y) - 24 * b.vy
-              b.vx += ax * h; b.vy += ay * h
-              b.x += b.vx * h; b.y += b.vy * h
-            }
-            remaining -= h
-          }
-          var fade = 1 - Math.exp(-dt * 16)
-          for (var j = 0; j < this.boxes.length; j++) {
-            var bb = this.boxes[j]
-            var goal = bb.on ? 1 : 0
-            bb.alpha += (goal - bb.alpha) * fade
-            if (!bb.on && bb.alpha < 0.04) bb.alpha = 0
-          }
-        }
-
-        FieldCard.prototype._scan = function (force) {
-          if (!this.field) return
-          var now = performance.now()
-          if (!force && now - this.lastScan < 100) return
-          this.lastScan = now
-          var L = this._layout()
-          var work = this.scanAcc
-          work.fill(0)
-          var segH = L.side / 30
-          for (var row = 0; row < 30; row++) {
-            for (var col = 0; col < 60; col++) {
-              var idx = row * 60 + col
-              var lum = this._adjLum(col, row, this.t)
-              if (lum <= 0) continue
-              var bx = L.x0 + (col + 0.5) * L.cell + this.dx[idx]
-              var by = L.y0 + (row + 0.5) * segH + this.dy[idx] * 0.58
-              var gx = (bx - L.x0) / L.cell - 0.5
-              var gy = (by - L.y0) / L.cell - 0.5
-              for (var rr = 0; rr < 2; rr++) {
-                var yy = gy + rr
-                var x0 = Math.floor(gx), y0 = Math.floor(yy)
-                var fx = gx - x0, fy = yy - y0
-                for (var dy2 = 0; dy2 <= 1; dy2++) {
-                  for (var dx2 = 0; dx2 <= 1; dx2++) {
-                    var cx = x0 + dx2, cy = y0 + dy2
-                    if (cx < 0 || cy < 0 || cx > 59 || cy > 59) continue
-                    var wgt = (dx2 ? fx : 1 - fx) * (dy2 ? fy : 1 - fy)
-                    work[cy * 60 + cx] += lum * 0.5 * wgt
-                  }
-                }
-              }
-            }
-          }
-          var integral = new Float32Array(61 * 61)
-          for (var y = 0; y < 60; y++) {
-            var rowSum = 0
-            for (var x = 0; x < 60; x++) {
-              rowSum += work[y * 60 + x]
-              integral[(y + 1) * 61 + (x + 1)] = integral[y * 61 + (x + 1)] + rowSum
-            }
-          }
-          function win(cx, cy) {
-            var x0 = cx - 3, y0 = cy - 3, x1 = cx + 4, y1 = cy + 4
-            var s = integral[y1 * 61 + x1] - integral[y0 * 61 + x1] - integral[y1 * 61 + x0] + integral[y0 * 61 + x0]
-            return s / 49
-          }
-          var best = 0
-          var cands = []
-          for (var cy2 = 3; cy2 < 57; cy2++) {
-            for (var cx2 = 3; cx2 < 57; cx2++) {
-              var score = win(cx2, cy2)
-              if (score > best) best = score
-              cands.push({ x: cx2, y: cy2, s: score })
-            }
-          }
-          if (best < 0.04) {
-            for (var bi = 0; bi < this.boxes.length; bi++) this.boxes[bi].on = false
-            return
-          }
-          var prev = this.boxes.filter(function (b) { return b.alpha > 0.05 })
-          cands.forEach(function (c) {
-            var bonus = 0
-            prev.forEach(function (b) {
-              var ddx = c.x - (b.x + 4), ddy = c.y - (b.y + 4)
-              bonus = Math.max(bonus, 0.025 * Math.exp(-(ddx * ddx + ddy * ddy) / 128))
-            })
-            c.s += bonus * best
-          })
-          cands.sort(function (a, b) { return b.s - a.s })
-          function pick(minDist) {
-            var chosen = []
-            for (var i = 0; i < cands.length && chosen.length < 3; i++) {
-              var c = cands[i]
-              if (c.s < best * 0.48) break
-              var ok = true
-              for (var j = 0; j < chosen.length; j++) {
-                if (Math.hypot(c.x - chosen[j].x, c.y - chosen[j].y) < minDist) { ok = false; break }
-              }
-              if (ok) chosen.push(c)
-            }
-            return chosen
-          }
-          var targets = pick(16)
-          if (targets.length < 2) targets = pick(12)
-          var usedSlots = {}
-          var self = this
-          targets.forEach(function (tg) {
-            var bestSlot = -1, bestDist = 1e9
-            self.boxes.forEach(function (b, si) {
-              if (usedSlots[si]) return
-              var d = Math.hypot(tg.x - 4 - b.x, tg.y - 4 - b.y)
-              if (d < bestDist) { bestDist = d; bestSlot = si }
-            })
-            if (bestSlot < 0) return
-            var slot = self.boxes[bestSlot]
-            if (!(slot.alpha > 0.05) || bestDist > 12) {
-              slot.x = tg.x - 4; slot.y = tg.y - 4; slot.vx = 0; slot.vy = 0
-            }
-            slot.tx = tg.x - 4; slot.ty = tg.y - 4; slot.on = true
-            usedSlots[bestSlot] = true
-          })
-          this.boxes.forEach(function (b, si) {
-            if (!usedSlots[si]) b.on = false
-          })
-        }
-
-        FieldCard.prototype._drawBoxes = function (L) {
-          var act = this.boxes.filter(function (b) { return b.alpha > 0.04 })
-          if (!act.length) return
-          var ctx = this.ctx
-          var color = this.detectColor
-          if (act.length > 1) {
-            ctx.save()
-            ctx.lineWidth = 1
-            for (var i = 0; i < act.length - 1; i++) {
-              var a = act[i], b = act[i + 1]
-              ctx.strokeStyle = hexA(color, Math.min(a.alpha, b.alpha) * 0.45)
-              ctx.beginPath()
-              ctx.moveTo(L.x0 + (a.x + 4.5) * L.cell, L.y0 + (a.y + 4.5) * L.cell)
-              ctx.lineTo(L.x0 + (b.x + 4.5) * L.cell, L.y0 + (b.y + 4.5) * L.cell)
-              ctx.stroke()
-            }
-            ctx.restore()
-          }
-          act.forEach(function (b) {
-            var bx = L.x0 + b.x * L.cell
-            var by = L.y0 + b.y * L.cell
-            var bw = 9 * L.cell
-            ctx.save()
-            ctx.globalAlpha = b.alpha
-            ctx.fillStyle = hexA(color, 0.08)
-            ctx.fillRect(bx, by, bw, bw)
-            ctx.strokeStyle = color
-            ctx.lineWidth = 1.5
-            ctx.strokeRect(bx, by, bw, bw)
-            var t = 9
-            ctx.lineWidth = 2.5
-            ctx.beginPath()
-            ctx.moveTo(bx, by + t); ctx.lineTo(bx, by); ctx.lineTo(bx + t, by)
-            ctx.moveTo(bx + bw - t, by); ctx.lineTo(bx + bw, by); ctx.lineTo(bx + bw, by + t)
-            ctx.moveTo(bx + bw, by + bw - t); ctx.lineTo(bx + bw, by + bw); ctx.lineTo(bx + bw - t, by + bw)
-            ctx.moveTo(bx + t, by + bw); ctx.lineTo(bx, by + bw); ctx.lineTo(bx, by + bw - t)
-            ctx.stroke()
-            ctx.fillStyle = color
-            ctx.beginPath()
-            ctx.arc(bx + bw / 2, by + bw / 2, 2.5, 0, Math.PI * 2)
-            ctx.fill()
-            ctx.font = '10px ui-monospace, Menlo, Consolas, monospace'
-            ctx.textAlign = 'left'
-            ctx.fillText('x:' + (b.x + 4.5).toFixed(1) + ' y:' + (b.y + 4.5).toFixed(1), bx, Math.max(12, by - 6))
-            ctx.restore()
-          })
-        }
-
-        function hexA(hex, a) {
-          var n = parseInt(hex.slice(1), 16)
-          return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'
-        }
-
-        FieldCard.prototype._draw = function () {
-          if (!this.field || this.w < 10 || this.h < 10) return
-          var ctx = this.ctx
-          var L = this._layout()
-          var segH = L.side / 30
-          var cell = L.cell
-          ctx.clearRect(0, 0, this.w, this.h)
-          ctx.lineCap = 'butt'
-          var tiers = [[], [], [], []]
-          this._segPx = this._segPx || new Float32Array(1800 * 3)
-          for (var row = 0; row < 30; row++) {
-            for (var col = 0; col < 60; col++) {
-              var idx = row * 60 + col
-              var tier = this._tierOf(this._adjLum(col, row, this.t))
-              var x = L.x0 + (col + 0.5) * cell + this.dx[idx]
-              var y = L.y0 + row * segH + this.dy[idx] * 0.58
-              tiers[tier].push(idx)
-              var o = idx * 3
-              this._segPx[o] = x
-              this._segPx[o + 1] = y
-              this._segPx[o + 2] = y + Math.max(1, segH - 0.7)
-            }
-          }
-          for (var t2 = 0; t2 < 4; t2++) {
-            var list = tiers[t2]
-            if (!list.length) continue
-            ctx.strokeStyle = hexA(this.lineColor, TIER_A[t2])
-            ctx.lineWidth = Math.max(0.4, TIER_W[t2] * (cell / 5.25))
-            ctx.beginPath()
-            for (var k = 0; k < list.length; k++) {
-              var oo = list[k] * 3
-              ctx.moveTo(this._segPx[oo], this._segPx[oo + 1])
-              ctx.lineTo(this._segPx[oo], this._segPx[oo + 2])
-            }
-            ctx.stroke()
-          }
-          if (this._wantBoxes()) this._drawBoxes(L)
-        }
-
-        FieldCard.prototype._drawMini = function () {
-          if (!this.field || !this.mini) return
-          var S = 26 * this.dpr
-          if (this.mini.width !== S) { this.mini.width = S; this.mini.height = S }
-          var ctx = this.mini.getContext('2d')
-          ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
-          ctx.clearRect(0, 0, 26, 26)
-          ctx.lineCap = 'butt'
-          var cols = 15, rows = 15
-          var cw = 26 / cols, ch = 26 / rows
-          for (var gy = 0; gy < rows; gy++) {
-            for (var gx = 0; gx < cols; gx++) {
-              var sum = 0, n = 0
-              for (var dy = 0; dy < 4; dy++) {
-                for (var dx = 0; dx < 4; dx++) {
-                  sum += this.field[(gy * 4 + dy) * 60 + gx * 4 + dx]
-                  n++
-                }
-              }
-              var lum = sum / n
-              var tier = this._tierOf(lum * 0.94)
-              ctx.strokeStyle = hexA(this.lineColor, TIER_A[tier])
-              ctx.lineWidth = Math.max(0.35, TIER_W[tier] * (cw / 5.25))
-              ctx.beginPath()
-              ctx.moveTo((gx + 0.5) * cw, gy * ch + 0.4)
-              ctx.lineTo((gx + 0.5) * cw, (gy + 1) * ch - 0.4)
-              ctx.stroke()
-            }
-          }
-        }
-
-        FieldCard.prototype._resize = function () {
-          var host = this.canvas.parentElement
-          var rect = host.getBoundingClientRect()
-          this.w = Math.max(1, Math.round(rect.width))
-          this.h = Math.max(1, Math.round(rect.height))
-          this.dpr = window.devicePixelRatio || 1
-          var bw = Math.round(this.w * this.dpr)
-          var bh = Math.round(this.h * this.dpr)
-          if (this.canvas.width !== bw || this.canvas.height !== bh) {
-            this.canvas.width = bw
-            this.canvas.height = bh
-          }
-          this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
-          if (this.field) {
-            this._drawMini()
-            if (!this.running) this._draw()
-          }
-        }
-
-        FieldCard.prototype._loop = function (now) {
-          if (!this.running) return
-          var dt = Math.min(0.05, (now - this.lastT) / 1000 || 0.016)
-          this.lastT = now
-          this.t += dt
-          this._stepPhysics(dt)
-          if (this._wantBoxes()) this._maybeScan()
-          this._stepBoxes(dt)
-          this._draw()
-          this.raf = requestAnimationFrame(this._loopBind)
-        }
-
-        FieldCard.prototype._syncLoop = function () {
-          var shouldRun = motionOn && this.visible && this.field && !document.hidden
-          if (shouldRun && !this.running) {
-            this.running = true
-            this.lastT = performance.now()
-            this._loopBind = this._loop.bind(this)
-            this.raf = requestAnimationFrame(this._loopBind)
-          } else if (!shouldRun && this.running) {
-            this.running = false
-            cancelAnimationFrame(this.raf)
-            this.lastT = 0
-            if (this.field) this._draw()
-          }
-        }
-
-        FieldCard.prototype.load = function () {
-          var self = this
-          var src = this.root.getAttribute('data-src')
-          var img = new Image()
-          img.onload = function () {
-            try {
-              self.field = sampleField(img)
-            } catch (err) {
-              self._fail()
-              return
-            }
-            self._resize()
-            self._drawMini()
-            self._syncLoop()
-            if (!motionOn) self._draw()
-          }
-          img.onerror = function () { self._fail() }
-          img.src = src
-        }
-
-        FieldCard.prototype._fail = function () {
-          if (this.fallback) this.fallback.hidden = false
-          this.field = null
-        }
-
-        if (!window.CanvasRenderingContext2D || typeof Path2D === 'undefined') {
-          document.querySelectorAll('[data-field-card]').forEach(function (root) {
-            var fb = root.querySelector('.field-fallback')
-            if (fb) fb.hidden = false
-          })
-        } else {
-          var cards = []
-          document.querySelectorAll('[data-field-card]').forEach(function (root) {
-            var card = new FieldCard(root)
-            cards.push(card)
-            card.load()
-          })
-          document.addEventListener('visibilitychange', function () {
-            cards.forEach(function (c) { c._syncLoop() })
-          })
-        }
-
-      })()
-    </script>
-    <script>
-      /* Overlay scrollbar: floating thumb, visible only while scrolling, native bar hidden so it takes no layout width. */
-      ;(function () {
-        'use strict'
-        if (!window.matchMedia('(pointer: fine)').matches) return
-        var bar = document.getElementById('scrollbar')
-        var thumb = document.getElementById('scrollbarThumb')
-        if (!bar || !thumb) return
-        var root = document.documentElement
-        var hideTimer = 0
-        var dragging = false
-        var dragStartY = 0
-        var dragStartScroll = 0
-
-        function metrics() {
-          var viewportH = root.clientHeight
-          var total = root.scrollHeight
-          var thumbH = Math.max(36, (viewportH * viewportH) / Math.max(1, total))
-          var maxThumbTop = Math.max(0, viewportH - thumbH)
-          var maxScroll = Math.max(1, total - viewportH)
-          return { viewportH: viewportH, total: total, thumbH: thumbH, maxThumbTop: maxThumbTop, maxScroll: maxScroll }
-        }
-
-        function update() {
-          var m = metrics()
-          var scrollable = m.total > m.viewportH + 1
-          bar.style.display = scrollable ? '' : 'none'
-          if (!scrollable) return
-          var ratio = Math.min(1, Math.max(0, root.scrollTop / m.maxScroll))
-          thumb.style.height = m.thumbH + 'px'
-          thumb.style.transform = 'translateY(' + ratio * m.maxThumbTop + 'px)'
-        }
-
-        function show() {
-          bar.classList.add('is-visible')
-          window.clearTimeout(hideTimer)
-          hideTimer = window.setTimeout(function () {
-            if (!dragging) bar.classList.remove('is-visible')
-          }, 900)
-        }
-
-        var ticking = false
-        window.addEventListener(
-          'scroll',
-          function () {
-            if (!ticking) {
-              ticking = true
-              requestAnimationFrame(function () {
-                ticking = false
-                update()
-              })
-            }
-            show()
-          },
-          { passive: true }
-        )
-        window.addEventListener('resize', update)
-        window.addEventListener('load', update)
-        if (window.ResizeObserver) {
-          new ResizeObserver(update).observe(document.body)
-        }
-
-        bar.addEventListener('pointerenter', function () {
-          window.clearTimeout(hideTimer)
-          bar.classList.add('is-visible')
-        })
-        bar.addEventListener('pointerleave', function () {
-          if (!dragging) hideTimer = window.setTimeout(function () { bar.classList.remove('is-visible') }, 400)
-        })
-
-        function onDragMove(e) {
-          if (!dragging) return
-          var m = metrics()
-          if (m.maxThumbTop <= 0) return
-          var dy = e.clientY - dragStartY
-          root.scrollTop = dragStartScroll + (dy / m.maxThumbTop) * m.maxScroll
-        }
-        function endDrag() {
-          if (!dragging) return
-          dragging = false
-          thumb.classList.remove('is-dragging')
-          window.removeEventListener('pointermove', onDragMove)
-          window.removeEventListener('pointerup', endDrag)
-          window.removeEventListener('pointercancel', endDrag)
-          hideTimer = window.setTimeout(function () { bar.classList.remove('is-visible') }, 600)
-        }
-        thumb.addEventListener('pointerdown', function (e) {
-          dragging = true
-          dragStartY = e.clientY
-          dragStartScroll = root.scrollTop
-          thumb.classList.add('is-dragging')
-          bar.classList.add('is-visible')
-          window.clearTimeout(hideTimer)
-          if (thumb.setPointerCapture) {
-            try { thumb.setPointerCapture(e.pointerId) } catch (err) {}
-          }
-          window.addEventListener('pointermove', onDragMove)
-          window.addEventListener('pointerup', endDrag)
-          window.addEventListener('pointercancel', endDrag)
-          e.preventDefault()
-        })
-
-        bar.addEventListener('pointerdown', function (e) {
-          if (e.target === thumb || dragging) return
-          var m = metrics()
-          var rect = thumb.getBoundingClientRect()
-          var dir = e.clientY < rect.top ? -1 : 1
-          root.scrollTo({ top: root.scrollTop + dir * m.viewportH * 0.9, behavior: 'auto' })
-          show()
-        })
-
-        update()
-      })()
-    </script>
-    <script src="/assets/pixel-snow.js"></script>
+    <script src="/assets/dither-bg.js"></script>
     <script src="/assets/holo-card.js"></script>
-    <script src="/assets/gradient-ascii.js"></script>
-    <script>
-      /* Gradient ASCII backdrop, full bleed. */
-      ;(function () {
-        'use strict'
-        var host = document.getElementById('asciiBg')
-        if (!host) return
-        if (!window.GradientASCII) {
-          host.remove()
-          return
-        }
-
-        var config = {
-          colors: ['#1e3fd8', '#f6f8ff', '#a5d8ff', '#38bdf8'],
-          lightMode: false,
-          shape: 'horizon',
-          characters: ' =+xX0S8#@',
-          cellSize: 18,
-          density: 0.8,
-          glyphOpacity: 0.85,
-          gradientOpacity: 0.9,
-          glow: 0.2,
-          softness: 0.5,
-          flow: 0.5,
-          speed: 1,
-          flicker: 0.2,
-          grain: 0.08,
-          variation: 0,
-          scrambleRadius: 0.1,
-          clickEffect: 'wave',
-          intro: true,
-          dpr: 1.5
-        }
-
-        if (window.matchMedia('(max-width: 720px)').matches) {
-          config.cellSize = 14
-          config.density = 0.6
-          config.dpr = 1.25
-        }
-
-        if (!window.GradientASCII.mount(host, config)) host.remove()
-      })()
-    </script>
   </body>
 </html>
