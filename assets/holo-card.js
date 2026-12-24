@@ -953,6 +953,7 @@ void main() {
           name: 'AgentDeck',
           slogan: '一个地方，管好网关和Agent。',
           logo: '/icons/agentdeck-logo.svg',
+          aspect: 360 / 412,
           repo: 'https://github.com/ShaneLevs/AgentDeck',
           repoLabel: '@ShaneLevs/AgentDeck',
           site: '/AgentDeck/',
