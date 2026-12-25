@@ -22,7 +22,7 @@
     <link rel="icon" type="image/png" href="/icons/avatar.png" />
     <link rel="stylesheet" href="/assets/holo-card.css" />
     <style>
-      /* Paper/ink editorial system, now over a wind-swept grass meadow.
+      /* Paper/ink editorial system, now over a dithered aurora.
          The whole page fits one viewport: no scrolling, both product cards visible on arrival. */
       :root {
         --paper: #fafaf8;
@@ -34,6 +34,11 @@
         --sans: Arial, "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
         --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
         --r-card: 17px;
+        /* Aurora palette: green edges, blue tips over deep blue-hour paper. */
+        --aurora-paper: #0c1e3a;
+        --aurora-edge: oklch(0.78 0.17 152);
+        --aurora-tip: oklch(0.72 0.14 240);
+        --aurora-bright: #ffffff;
       }
       * { box-sizing: border-box; }
       html, body { margin: 0; }
@@ -49,7 +54,7 @@
         color: var(--paper);
         background-color: #0c1e3a;
       }
-      /* Wind-grass wrapper: also the page layout, so pointer events bubble to the field. */
+      /* Full-bleed scene wrapper: also the page layout. */
       .scene {
         position: relative;
         isolation: isolate;
@@ -61,23 +66,37 @@
         min-height: 20rem;
         overflow: hidden;
         color: var(--paper);
-        background-color: #0c1e3a;
-        /* Fallback before the field paints (or if JS is off). */
-        background-image: linear-gradient(180deg, #16345e 0%, #2b5670 42%, #1d4a32 62%, #0d2417 100%);
-        cursor: crosshair;
+        background-color: var(--aurora-paper);
         touch-action: pan-y pinch-zoom;
         -webkit-tap-highlight-color: transparent;
         /* Card size: fit both rows in the viewport. 0.716 is the card aspect ratio. */
         --hc-size: min(432px, calc((100vh - 228px) * 0.716), calc((100vw - 48px - clamp(18px, 4vw, 64px)) / 2));
         --hc-size: min(432px, calc((100svh - 228px) * 0.716), calc((100vw - 48px - clamp(18px, 4vw, 64px)) / 2));
       }
-      .scene:focus-visible { outline: 2px solid var(--paper); outline-offset: -3px; }
-      .wg-layer {
+      .aurora-layer {
         position: absolute; inset: 0; z-index: -10;
-        display: block; width: 100%; height: 100%;
         pointer-events: none;
+        overflow: hidden;
+        background-color: var(--aurora-paper);
+        /* CSS approximation before WebGL paints, without JS, or without WebGL. */
+        background-image:
+          radial-gradient(110% 46% at 50% 0%,
+            color-mix(in oklch, var(--aurora-tip) 30%, transparent) 0%,
+            transparent 70%),
+          linear-gradient(180deg,
+            color-mix(in oklch, var(--aurora-edge) 34%, var(--aurora-paper)) 0%,
+            color-mix(in oklch, var(--aurora-tip) 22%, var(--aurora-paper)) 20%,
+            var(--aurora-paper) 52%,
+            var(--aurora-paper) 100%);
       }
-      .wg-layer[data-wg="host"] { overflow: hidden; }
+      .aurora-layer canvas {
+        position: absolute; top: 0; left: 0;
+        display: block;
+        image-rendering: pixelated;
+        opacity: 0;
+        transition: opacity 0.7s ease-out;
+      }
+      .aurora-layer canvas.is-ready { opacity: 1; }
       a { color: inherit; }
       a:focus-visible, button:focus-visible, .lcard:focus-visible {
         outline: 2px solid var(--ink); outline-offset: 3px;
@@ -224,28 +243,15 @@
         .hc-slot { gap: clamp(6px, 1.2svh, 12px); }
       }
       @media (prefers-reduced-motion: reduce) {
-        .lcard, .plate, .btn-open, .arrow { transition: none !important; }
+        .lcard, .plate, .btn-open, .arrow, .aurora-layer canvas { transition: none !important; }
       }
     </style>
-    <noscript>
-      <style>
-        /* No JS: hide the empty layers and keep the CSS blue-hour gradient. */
-        .wg-layer { display: none; }
-        .scene { cursor: auto; }
-      </style>
-    </noscript>
   </head>
   <body>
     <a class="skip-link" href="#cards">跳到产品卡</a>
 
-    <div
-      class="scene"
-      data-wind-grass
-      data-label="风吹草地背景：方向键拨开草，按住 Shift 加左右方向键改变风向，回车或空格送出一阵风。"
-    >
-      <div class="wg-layer" data-wg="ground" aria-hidden="true"></div>
-      <canvas class="wg-layer" data-wg="canvas" aria-hidden="true"></canvas>
-      <div class="wg-layer" data-wg="host" aria-hidden="true"></div>
+    <div class="scene">
+      <div class="aurora-layer" data-aurora aria-hidden="true"></div>
       <div class="scene-scrim" aria-hidden="true"></div>
 
     <header class="top">
@@ -294,7 +300,7 @@
     </footer>
     </div>
 
-    <script src="/assets/wind-grass.js"></script>
+    <script src="/assets/aurora.js"></script>
     <script src="/assets/holo-card.js"></script>
   </body>
 </html>

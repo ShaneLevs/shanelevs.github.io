@@ -3,7 +3,7 @@
 账号根站主页，只展示两个产品：[AgentDeck](https://shanelevs.github.io/AgentDeck/) 与 [GoodJob](https://shanelevs.github.io/GoodJob/)。
 
 - `index.html`：个人主页（一屏不滚动，进来就能看到两张 HoloCard 产品卡和链接）。纯静态、无构建、无外部字体。
-- `assets/wind-grass.js`：风吹草地背景，移植自 Dotmira 的「Wind Through Grass Background」（MIT，许可证头保留在文件顶部）。原组件是 React + TypeScript，这里改成无依赖、无构建的原生 JS：从 `[data-wind-grass]` 包装节点上的 data 属性读参数（`speed`、`wind`、`density`、`grass-height`、`horizon`、`color`、`tip-color`、`interactive`、`label`），默认值与组件一致。WebGL2 / WebGL1（`ANGLE_instanced_arrays`）逐叶实例化绘制，顶点着色器计算阵风、草叶弯曲与高光；指针划过像手一样拨开草丛并留下慢慢合拢的痕迹，点击送出环形阵风，横向拖动改变风向；键盘方向键拨草、Shift + 左右改变风向、回车或空格送风。无 WebGL 时退回 SVG 分带草丛；`prefers-reduced-motion` 下静止，只在用户操作后短暂回落；没有 JS 时用 `.scene` 的 CSS 黄昏渐变兜底。深色/浅色主题由根节点背景色自动决定，本页用蓝色黄昏的夜间草地。
+- `assets/aurora.js`：极光背景，移植自 dithercn 的 Aurora 示例（MIT，dither-core 引擎；WebGL 片元着色器与调色板保持一致，只把 React 外壳换成无依赖原生 JS）。参数按参考截图：边缘绿、尖端蓝、5 道帘幕、高度 0.16、间距 0.1、摆幅 0.5、湍流 1.1、9 条光线、光长 0.5、边缘辉光 0.8、倾角 0°、漂移 -0.25、光线朝下、无遮罩、blue-noise 矩阵、2px 单元格、开启动画。每帧只画一个像素/单元格、上限 30fps，离屏或标签页隐藏时暂停，`prefers-reduced-motion` 下只画静止帧；无 WebGL / 无 JS 时用 `.aurora-layer` 的 CSS 极光渐变兜底。
 - `icons/agentdeck-logo.svg`：AgentDeck 的头顶柚子水豚标记（从 AgentDeck 仓库的 `public/logo.svg` 同步，主页卡面里用）。
 - `icons/bee.png`：GoodJob 的蜜蜂标记（源自 GoodJob 仓库的蜜蜂 SVG，已去掉背景方块，栅格化为 320px 透明 PNG），主页里用。
 - `icons/avatar.png`：GitHub 头像的本地副本（128px），页眉和站点图标用，不再实时从 GitHub 拉取。
