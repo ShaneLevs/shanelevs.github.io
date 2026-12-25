@@ -3,7 +3,7 @@
 账号根站主页，只展示两个产品：[AgentDeck](https://shanelevs.github.io/AgentDeck/) 与 [GoodJob](https://shanelevs.github.io/GoodJob/)。
 
 - `index.html`：个人主页（一屏不滚动，进来就能看到两张 HoloCard 产品卡和链接）。纯静态、无构建、无外部字体。
-- `assets/dither-bg.js`：Aceternity UI「Dither Shader」风格的抖动背景（自包含，无依赖、无构建）。画面在离线阶段按参考组件算法烘焙好（480×360 抖动网格、4×4 Bayer 矩阵、`original` 保色模式、每通道四阶量化，共 24 色），以调色板 PNG 的 data URI 内嵌在 JS 里，仓库不保存原图、页面也不请求图片文件。运行时用一个小 WebGL2 shader 绘制：双线性采样 + 5 点模糊让画面更糊更柔和，叠加很轻的风动微光；鼠标悬停/划过会在指针处推挤、旋涡并荡开一圈圈波纹和拖尾，停下也会轻轻波动。无 WebGL2 时退回 Canvas 2D 画一张静态柔和版；`prefers-reduced-motion` 下只画静态一帧；无 JS 时用 `body` 的 CSS 蓝色渐变兜底。
+- `assets/wind-grass.js`：风吹草地背景，移植自 Dotmira 的「Wind Through Grass Background」（MIT，许可证头保留在文件顶部）。原组件是 React + TypeScript，这里改成无依赖、无构建的原生 JS：从 `[data-wind-grass]` 包装节点上的 data 属性读参数（`speed`、`wind`、`density`、`grass-height`、`horizon`、`color`、`tip-color`、`interactive`、`label`），默认值与组件一致。WebGL2 / WebGL1（`ANGLE_instanced_arrays`）逐叶实例化绘制，顶点着色器计算阵风、草叶弯曲与高光；指针划过像手一样拨开草丛并留下慢慢合拢的痕迹，点击送出环形阵风，横向拖动改变风向；键盘方向键拨草、Shift + 左右改变风向、回车或空格送风。无 WebGL 时退回 SVG 分带草丛；`prefers-reduced-motion` 下静止，只在用户操作后短暂回落；没有 JS 时用 `.scene` 的 CSS 黄昏渐变兜底。深色/浅色主题由根节点背景色自动决定，本页用蓝色黄昏的夜间草地。
 - `icons/agentdeck-logo.svg`：AgentDeck 的头顶柚子水豚标记（从 AgentDeck 仓库的 `public/logo.svg` 同步，主页卡面里用）。
 - `icons/bee.png`：GoodJob 的蜜蜂标记（源自 GoodJob 仓库的蜜蜂 SVG，已去掉背景方块，栅格化为 320px 透明 PNG），主页里用。
 - `icons/avatar.png`：GitHub 头像的本地副本（128px），页眉和站点图标用，不再实时从 GitHub 拉取。
