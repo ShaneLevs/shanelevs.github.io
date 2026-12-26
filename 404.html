@@ -6,13 +6,15 @@
     <title>页面不存在</title>
     <meta name="robots" content="noindex" />
     <script>
-      // GitHub Pages 的项目站路径区分大小写：/agentdeck/**、/goodjob/** 会在边缘节点直接 404，
+      // GitHub Pages 的项目站路径区分大小写：/capypara/**、/goodjob/** 会在边缘节点直接 404，
       // 到不了各自项目站的 404 页。这里用账号根站的 404 兜底：
-      // 把仓库名大小写写错的链接改写到正确大小写（/AgentDeck/**、/GoodJob/**）。
+      // 把仓库名大小写写错的链接改写到正确大小写（/Capypara/**、/GoodJob/**），
+      // 旧仓库名 AgentDeck 也重定向到改名后的 Capypara。
       // 新增项目站时，在下面数组里加一行 [小写名, 正确大小写名] 即可。
       ;(function () {
         var routes = [
-          ['agentdeck', 'AgentDeck'],
+          ['capypara', 'Capypara'],
+          ['agentdeck', 'Capypara'],
           ['goodjob', 'GoodJob'],
         ]
         for (var i = 0; i < routes.length; i++) {
@@ -58,7 +60,7 @@
       <h1>页面不存在</h1>
       <p>这个地址没有对应的页面。</p>
       <p>
-        <a href="/">回到主页</a> · <a href="/AgentDeck/">AgentDeck 产品站</a> ·
+        <a href="/">回到主页</a> · <a href="/Capypara/">Capypara 产品站</a> ·
         <a href="/GoodJob/">GoodJob 产品站</a>
       </p>
     </main>
