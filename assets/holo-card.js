@@ -950,13 +950,13 @@ void main() {
         }
       : {
           theme: 'dark',
-          name: 'AgentDeck',
+          name: 'Capypara',
           slogan: '一个地方，管好网关和Agent。',
-          logo: '/icons/agentdeck-logo.svg',
+          logo: '/icons/capypara-logo.svg',
           aspect: 360 / 412,
-          repo: 'https://github.com/ShaneLevs/AgentDeck',
-          repoLabel: '@ShaneLevs/AgentDeck',
-          site: '/AgentDeck/',
+          repo: 'https://github.com/ShaneLevs/Capypara',
+          repoLabel: '@ShaneLevs/Capypara',
+          site: '/Capypara/',
           siteLabel: '产品站',
           accent: '#2152e7'
         }
