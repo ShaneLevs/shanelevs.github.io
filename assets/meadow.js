@@ -58,6 +58,9 @@
     'uniform float u_lightPow;',
     'uniform float u_shadow;',
     'uniform float u_glint;',
+    'uniform vec3 u_ptr;',       // pointer: xy in p-space, z = strength 0..1
+    'uniform vec4 u_ringA;',     // click gust ring: xy origin, z age, w amplitude
+    'uniform vec4 u_ringB;',
     'uniform sampler2D u_noise;',
     'uniform sampler2D u_palette;',
     'float hash21(vec2 p) {',
@@ -102,6 +105,18 @@
     '  vec2 warp = vec2(gnoise(w * 1.6 + vec2(2.3, 8.1)), gnoise(w * 1.6 + vec2(9.2, 3.4))) - 0.5;',
     '  vec2 ww = w + warp * 0.42;',
     '  float field = gustField(ww, t);',
+    '  // interactive wind: pointer parts the grass locally, click rings ripple outward',
+    '  float pRad = 0.20;',
+    '  vec2 pdp = p - u_ptr.xy;',
+    '  float push = u_ptr.z * exp(-dot(pdp, pdp) / (pRad * pRad));',
+    '  vec2 rdpA = p - u_ringA.xy;',
+    '  float rdistA = length(rdpA);',
+    '  float ringA = u_ringA.w * exp(-u_ringA.z * 1.1) * exp(-pow((rdistA - u_ringA.z * 0.42) / 0.075, 2.0));',
+    '  vec2 rdpB = p - u_ringB.xy;',
+    '  float rdistB = length(rdpB);',
+    '  float ringB = u_ringB.w * exp(-u_ringB.z * 1.1) * exp(-pow((rdistB - u_ringB.z * 0.42) / 0.075, 2.0));',
+    '  float interact = push + ringA + ringB;',
+    '  field += 0.20 * interact;',
     '  float wind = smoothstep(0.34, 0.66, field);',
     '  // soft directional light from the smooth field slope toward the sun:',
     '  // an offset sample of the continuous field, NOT a difference of thresholded masks',
@@ -114,8 +129,9 @@
     '  // large soft light / shade pools, weaker at night',
     '  float pool = gnoise((p - d1 * t * 0.012) * 1.5 + vec2(1.3, 4.4));',
     '  pool = smoothstep(0.22, 0.86, pool);',
-    '  // static grass grain, combed as a gust passes',
-    '  vec2 leanOff = d1 * (wind * 0.016 + dirBias * 0.012);',
+    '  // static grass grain, combed as a gust passes; pointer and rings push it outward',
+    '  vec2 pushDir = (pdp / max(0.05, pRad) * push) + (rdpA / max(0.05, rdistA) * ringA) + (rdpB / max(0.05, rdistB) * ringB);',
+    '  vec2 leanOff = d1 * (wind * 0.016 + dirBias * 0.012) - pushDir * 0.035;',
     '  vec2 q = p - leanOff;',
     '  float along = dot(q, d1);',
     '  float across = dot(q, perp);',
@@ -139,7 +155,7 @@
     '  // sparse golden (or moon-white) glints in the interior of lit gusts',
     '  float px = hash21(floor(frag));',
     '  float sparkGate = mix(0.975, 0.955, u_glint);',
-    '  float lit = smoothstep(0.50, 0.95, wind + dirBias);',
+    '  float lit = smoothstep(0.52, 0.95, wind + dirBias + 0.28 * interact);',
     '  float spark = step(sparkGate, px) * step(0.72, lit * (0.45 + 0.55 * grain));',
     '  tone = clamp(tone, 0.0, 1.0);',
     '  // blue-noise dither quantisation to the 8-colour palette',
@@ -297,8 +313,12 @@
     var uLightPow = gl.getUniformLocation(program, 'u_lightPow');
     var uShadow = gl.getUniformLocation(program, 'u_shadow');
     var uGlint = gl.getUniformLocation(program, 'u_glint');
+    var uPtr = gl.getUniformLocation(program, 'u_ptr');
+    var uRingA = gl.getUniformLocation(program, 'u_ringA');
+    var uRingB = gl.getUniformLocation(program, 'u_ringB');
 
     var lightState = { light: [0, 1], pow: 1, shadow: 1, glint: 1 };
+    var interact = { ptr: [0, 0, 0], ringA: [0, 0, 9, 0], ringB: [0, 0, 9, 0] };
     var disposed = false;
 
     return {
@@ -326,6 +346,9 @@
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, state.colors.length, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
         gl.uniform1f(uLevels, state.colors.length);
       },
+      setInteraction: function (next) {
+        interact = next;
+      },
       draw: function (columns, rows, time) {
         if (disposed) {
           return;
@@ -338,6 +361,9 @@
         gl.uniform1f(uLightPow, lightState.pow);
         gl.uniform1f(uShadow, lightState.shadow);
         gl.uniform1f(uGlint, lightState.glint);
+        gl.uniform3f(uPtr, interact.ptr[0], interact.ptr[1], interact.ptr[2]);
+        gl.uniform4f(uRingA, interact.ringA[0], interact.ringA[1], interact.ringA[2], interact.ringA[3]);
+        gl.uniform4f(uRingB, interact.ringB[0], interact.ringB[1], interact.ringB[2], interact.ringB[3]);
         gl.enableVertexAttribArray(aPos);
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
         gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
@@ -373,6 +399,16 @@
     var lastAppliedHour = -Infinity;
     var manualHour = null;
     var disposed = false;
+
+    // Pointer interaction state: smoothed pointer strength, two reusable click rings.
+    var interactTarget = { x: 0, y: 0, on: 0 };
+    var interactSmoothed = { x: 0, y: 0, on: 0 };
+    var rings = [
+      { x: 0, y: 0, age: 9, amp: 0 },
+      { x: 0, y: 0, age: 9, amp: 0 }
+    ];
+    var ringNext = 0;
+    var nextRing = [0, 0, 9, 0];
 
     // Degrade to 3px cells once if the average frame gap stays slow.
     var slowFrames = 0;
@@ -458,6 +494,73 @@
       }
     }
 
+    function toMeadowSpace(clientX, clientY) {
+      var rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) {
+        return [0, 0];
+      }
+      return [
+        ((clientX - rect.left) / rect.height - 0.5 * (rect.width / rect.height)),
+        (0.5 - (clientY - rect.top) / rect.height)
+      ];
+    }
+
+    function stepInteraction(dt) {
+      if (!renderer || !renderer.setInteraction) {
+        return;
+      }
+      var k = Math.min(1, dt * 9);
+      interactSmoothed.x += (interactTarget.x - interactSmoothed.x) * k;
+      interactSmoothed.y += (interactTarget.y - interactSmoothed.y) * k;
+      interactSmoothed.on += (interactTarget.on - interactSmoothed.on) * Math.min(1, dt * 6);
+      for (var i = 0; i < rings.length; i += 1) {
+        if (rings[i].amp > 0) {
+          rings[i].age += dt;
+          if (rings[i].age > 4) {
+            rings[i].amp = 0;
+          }
+        }
+      }
+      renderer.setInteraction({
+        ptr: [interactSmoothed.x, interactSmoothed.y, interactSmoothed.on],
+        ringA: [rings[0].x, rings[0].y, rings[0].age, rings[0].amp],
+        ringB: [rings[1].x, rings[1].y, rings[1].age, rings[1].amp]
+      });
+    }
+
+    function onPointerMove(event) {
+      if (reduced) {
+        return;
+      }
+      if (event.pointerType === 'touch' && !event.buttons) {
+        return;
+      }
+      var pt = toMeadowSpace(event.clientX, event.clientY);
+      interactTarget.x = pt[0];
+      interactTarget.y = pt[1];
+      interactTarget.on = 1;
+    }
+
+    function onPointerLeave(event) {
+      if (event && event.pointerType === 'touch') {
+        return;
+      }
+      interactTarget.on = 0;
+    }
+
+    function onPointerDown(event) {
+      if (reduced) {
+        return;
+      }
+      var pt = toMeadowSpace(event.clientX, event.clientY);
+      var ring = rings[ringNext];
+      ring.x = pt[0];
+      ring.y = pt[1];
+      ring.age = 0;
+      ring.amp = 1;
+      ringNext = (ringNext + 1) % rings.length;
+    }
+
     function tick(now) {
       frame = requestAnimationFrame(tick);
       if (!lastTick) {
@@ -469,6 +572,7 @@
       if (now - lastDraw >= interval - 2) {
         lastDraw = now;
         var changed = applyLighting(currentHour(), false);
+        stepInteraction(delta);
         draw();
         if (!reduced && !degraded) {
           if (lastFrameAt) {
@@ -600,6 +704,11 @@
     }
     canvas.addEventListener('webglcontextlost', onContextLost);
     canvas.addEventListener('webglcontextrestored', onContextRestored);
+    if (!reduced) {
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      window.addEventListener('pointerdown', onPointerDown, { passive: true });
+      document.addEventListener('pointerleave', onPointerLeave);
+    }
 
     syncLoop();
 
@@ -620,6 +729,9 @@
       }
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('pointerleave', onPointerLeave);
       if (renderer) {
         renderer.dispose();
         renderer = null;

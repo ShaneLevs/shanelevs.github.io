@@ -711,20 +711,22 @@ void main() {
       return total
     }
 
+    // Frosted-glass card: the painted base is translucent so the CSS
+    // backdrop-filter on .holo-card__face blurs the meadow showing through.
     var paintBase = function () {
       var g = bctx.createLinearGradient(0, 0, 0, FACE_H)
       if (theme === 'light') {
-        g.addColorStop(0, '#f8f7f3')
-        g.addColorStop(1, '#e7e7e1')
+        g.addColorStop(0, 'rgba(250,249,246,0.52)')
+        g.addColorStop(1, 'rgba(228,229,224,0.66)')
       } else {
-        g.addColorStop(0, '#171a18')
-        g.addColorStop(1, '#0b0d0c')
+        g.addColorStop(0, 'rgba(22,25,23,0.50)')
+        g.addColorStop(1, 'rgba(10,12,11,0.66)')
       }
       bctx.fillStyle = g
       bctx.fillRect(0, 0, FACE_W, FACE_H)
 
       var glow = bctx.createRadialGradient(FACE_W / 2, 120, 20, FACE_W / 2, 120, 460)
-      glow.addColorStop(0, theme === 'light' ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.07)')
+      glow.addColorStop(0, theme === 'light' ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.07)')
       glow.addColorStop(1, 'rgba(255,255,255,0)')
       bctx.fillStyle = glow
       bctx.fillRect(0, 0, FACE_W, FACE_H)

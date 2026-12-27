@@ -205,3 +205,22 @@ index.html
 4. **像素格**：2px（细腻）还是 3px（更「像素」）？（样张可切）
 5. **指针交互**：要不要指针扫过「起一阵风」？默认不做，保持最简最省。
 6. **接入主线**：何时改 `index.html`；是否保留 `aurora.js` 一个发布周期用于回滚。
+
+---
+
+## 9. 鼠标交互与毛玻璃卡片（v5.5）
+
+### 9.1 指针拨草 + 点击阵风环（`assets/meadow.js`）
+
+- 新增 uniform：`u_ptr`（vec3：指针在 p 空间的 xy + 强度 0..1）、`u_ringA/u_ringB`（vec4：点击原点 xy、年龄 age、振幅）。全部 0 成本默认值，无交互时完全不影响画面。
+- **指针拨草**：`pdp = p - u_ptr.xy`，`push = 强度 * exp(-dot(pdp,pdp)/0.2^2)`；`field += 0.20 * (push + ringA + ringB)` 让指针附近草被压低并变亮；`leanOff -= pushDir * 0.035` 让草丝朝外分开；`lit` 加 `0.28 * interact` 让指针附近的受光处冒出少量碎光。
+- **点击阵风环**：每次 `pointerdown` 复用两个 ring 槽之一，`ring = amp * exp(-age*1.1) * exp(-((dist - age*0.42)/0.075)^2)`，半径随时间扩张、幅度衰减，4 秒后归零，等效于一圈向外扩散的阵风。
+- **平滑与生命周期**：指针位置/强度用指数平滑（位置 `dt*9`、强度 `dt*6`）；监听挂在 `window`（passive `pointermove`/`pointerdown`、`document pointerleave`），不挡卡片和链接的点击；`prefers-reduced-motion` 下不注册监听、不产生交互；`destroy()` 时全部移除。
+- 成本：每帧多 3 个 uniform + 1 次 `exp` 量级的解析计算；无交互时 `interact = 0`，没有新增 pass 或纹理。
+
+### 9.2 卡片毛玻璃（`assets/holo-card.js` + `assets/holo-card.css`）
+
+- `createCardFace` 的 `paintBase()` 从实色渐变改为**半透明渐变**：深色卡 `rgba(22,25,23,0.50)` → `rgba(10,12,11,0.66)`，浅色卡 `rgba(250,249,246,0.52)` → `rgba(228,229,224,0.66)`；画布仍带圆角 alpha，边缘不变。
+- `.holo-card__face` 新增 `backdrop-filter: blur(18px) saturate(1.25)`（含 `-webkit-` 前缀）：卡片后面的草地被高斯模糊，透出柔和色块；暗卡偏深、浅卡偏白，文字与 1-bit 点阵图案保持可读。
+- 只改卡片底色透明度和一层 CSS 模糊，不动全息箔片着色器、3D 倾斜交互、点阵显影逻辑。
+- 系统不支持 `backdrop-filter` 时退化为半透明卡面，仍能透出草地（只是不模糊），不会白屏或错位。
