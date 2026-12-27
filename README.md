@@ -3,7 +3,7 @@
 账号根站主页，只展示两个产品：[Capypara](https://shanelevs.github.io/Capypara/) 与 [GoodJob](https://shanelevs.github.io/GoodJob/)。
 
 - `index.html`：个人主页（一屏不滚动，进来就能看到两张 HoloCard 产品卡和链接）。纯静态、无构建、无外部字体。
-- `assets/aurora.js`：极光背景，移植自 dithercn 的 Aurora 示例（MIT，dither-core 引擎；WebGL 片元着色器与调色板保持一致，只把 React 外壳换成无依赖原生 JS）。参数按参考截图：边缘绿、尖端蓝、5 道帘幕、高度 0.16、间距 0.1、摆幅 0.5、湍流 1.1、9 条光线、光长 0.5、边缘辉光 0.8、倾角 0°、漂移 -0.25、光线朝下、无遮罩、blue-noise 矩阵、2px 单元格、开启动画。每帧只画一个像素/单元格、上限 30fps，离屏或标签页隐藏时暂停，`prefers-reduced-motion` 下只画静止帧；无 WebGL / 无 JS 时用 `.aurora-layer` 的 CSS 极光渐变兜底。
+- `assets/meadow.js`：俯视角像素草地背景（WebGL1 全屏片元，低分辨率画布 2px 格最近邻放大，蓝噪声抖动 8 色调色板）。风是两层 value-noise 叠加的不规则阵风块，整体沿风向漂移；光影按电脑本地时间在 9 个 24h 关键帧之间连续插值（调色板、太阳方位、定向受光强度、穗尖碎光、scrim 与 CSS 兜底色）。每帧 1 次 draw call、上限 30fps，离屏或标签页隐藏时暂停，`prefers-reduced-motion` 下只画当前时刻的静止帧，慢帧自动降到 3px 格；无 WebGL / 无 JS 时用 `.meadow-layer` 的 CSS 渐变兜底。`assets/aurora.js` 保留一个发布周期以便回滚。`docs/meadow-*` 是方案、样张与预览图。
 - `icons/capypara-logo.svg`：Capypara 的头顶柚子水豚标记（从 Capypara 仓库的 `public/logo.svg` 同步，主页卡面里用）。
 - `icons/bee.png`：GoodJob 的蜜蜂标记（源自 GoodJob 仓库的蜜蜂 SVG，已去掉背景方块，栅格化为 320px 透明 PNG），主页里用。
 - `icons/avatar.png`：GitHub 头像的本地副本（128px），页眉和站点图标用，不再实时从 GitHub 拉取。

@@ -22,7 +22,7 @@
     <link rel="icon" type="image/png" href="/icons/avatar.png" />
     <link rel="stylesheet" href="/assets/holo-card.css" />
     <style>
-      /* Paper/ink editorial system, now over a dithered aurora.
+      /* Paper/ink editorial system, now over a pixel grass meadow with time-of-day light.
          The whole page fits one viewport: no scrolling, both product cards visible on arrival. */
       :root {
         --paper: #fafaf8;
@@ -34,11 +34,13 @@
         --sans: Arial, "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
         --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
         --r-card: 17px;
-        /* Aurora palette: green edges, blue tips over deep blue-hour paper. */
-        --aurora-paper: #0c1e3a;
-        --aurora-edge: oklch(0.78 0.17 152);
-        --aurora-tip: oklch(0.72 0.14 240);
-        --aurora-bright: #ffffff;
+        /* Meadow defaults (dusk keyframe). JS refreshes these from the local clock. */
+        --meadow-paper: #0a1a2c;
+        --meadow-0: #0a1a2c;
+        --meadow-1: #194e36;
+        --meadow-2: #438b3f;
+        --meadow-3: #0e2733;
+        --meadow-scrim: 5, 14, 38;
       }
       * { box-sizing: border-box; }
       html, body { margin: 0; }
@@ -52,7 +54,7 @@
         overflow: hidden;
         font: 400 16px/1.65 var(--sans);
         color: var(--paper);
-        background-color: #0c1e3a;
+        background-color: var(--meadow-paper);
       }
       /* Full-bleed scene wrapper: also the page layout. */
       .scene {
@@ -66,37 +68,37 @@
         min-height: 20rem;
         overflow: hidden;
         color: var(--paper);
-        background-color: var(--aurora-paper);
+        background-color: var(--meadow-paper);
         touch-action: pan-y pinch-zoom;
         -webkit-tap-highlight-color: transparent;
         /* Card size: fit both rows in the viewport. 0.716 is the card aspect ratio. */
         --hc-size: min(432px, calc((100vh - 228px) * 0.716), calc((100vw - 48px - clamp(18px, 4vw, 64px)) / 2));
         --hc-size: min(432px, calc((100svh - 228px) * 0.716), calc((100vw - 48px - clamp(18px, 4vw, 64px)) / 2));
       }
-      .aurora-layer {
+      .meadow-layer {
         position: absolute; inset: 0; z-index: -10;
         pointer-events: none;
         overflow: hidden;
-        background-color: var(--aurora-paper);
+        background-color: var(--meadow-paper);
         /* CSS approximation before WebGL paints, without JS, or without WebGL. */
         background-image:
-          radial-gradient(110% 46% at 50% 0%,
-            color-mix(in oklch, var(--aurora-tip) 30%, transparent) 0%,
-            transparent 70%),
-          linear-gradient(180deg,
-            color-mix(in oklch, var(--aurora-edge) 34%, var(--aurora-paper)) 0%,
-            color-mix(in oklch, var(--aurora-tip) 22%, var(--aurora-paper)) 20%,
-            var(--aurora-paper) 52%,
-            var(--aurora-paper) 100%);
+          radial-gradient(110% 62% at 34% 30%,
+            color-mix(in srgb, var(--meadow-2) 42%, transparent) 0%,
+            transparent 62%),
+          linear-gradient(135deg,
+            var(--meadow-0) 0%,
+            var(--meadow-3) 34%,
+            var(--meadow-1) 64%,
+            var(--meadow-0) 100%);
       }
-      .aurora-layer canvas {
+      .meadow-layer canvas {
         position: absolute; top: 0; left: 0;
         display: block;
         image-rendering: pixelated;
         opacity: 0;
         transition: opacity 0.7s ease-out;
       }
-      .aurora-layer canvas.is-ready { opacity: 1; }
+      .meadow-layer canvas.is-ready { opacity: 1; }
       a { color: inherit; }
       a:focus-visible, button:focus-visible, .lcard:focus-visible {
         outline: 2px solid var(--ink); outline-offset: 3px;
@@ -116,12 +118,12 @@
         pointer-events: none;
         background:
           linear-gradient(180deg,
-            rgba(5, 14, 38, 0.46) 0%,
-            rgba(5, 14, 38, 0.16) 9%,
-            rgba(5, 14, 38, 0) 24%,
-            rgba(5, 14, 38, 0) 74%,
-            rgba(5, 14, 38, 0.46) 100%),
-          radial-gradient(120% 95% at 50% 45%, rgba(5, 14, 38, 0) 58%, rgba(5, 14, 38, 0.22) 100%);
+            rgba(var(--meadow-scrim), 0.50) 0%,
+            rgba(var(--meadow-scrim), 0.18) 10%,
+            rgba(var(--meadow-scrim), 0) 26%,
+            rgba(var(--meadow-scrim), 0) 72%,
+            rgba(var(--meadow-scrim), 0.50) 100%),
+          radial-gradient(120% 95% at 50% 45%, rgba(var(--meadow-scrim), 0) 56%, rgba(var(--meadow-scrim), 0.28) 100%);
       }
 
       /* ---------- header ---------- */
@@ -243,7 +245,7 @@
         .hc-slot { gap: clamp(6px, 1.2svh, 12px); }
       }
       @media (prefers-reduced-motion: reduce) {
-        .lcard, .plate, .btn-open, .arrow, .aurora-layer canvas { transition: none !important; }
+        .lcard, .plate, .btn-open, .arrow, .meadow-layer canvas { transition: none !important; }
       }
     </style>
   </head>
@@ -251,7 +253,7 @@
     <a class="skip-link" href="#cards">跳到产品卡</a>
 
     <div class="scene">
-      <div class="aurora-layer" data-aurora aria-hidden="true"></div>
+      <div class="meadow-layer" data-meadow aria-hidden="true"></div>
       <div class="scene-scrim" aria-hidden="true"></div>
 
     <header class="top">
@@ -300,7 +302,7 @@
     </footer>
     </div>
 
-    <script src="/assets/aurora.js"></script>
+    <script src="/assets/meadow.js"></script>
     <script src="/assets/holo-card.js"></script>
   </body>
 </html>

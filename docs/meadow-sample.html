@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>俯视角像素穗波 · 时间光影样张</title>
+    <style>
+      :root {
+        --serif: Georgia, "Times New Roman", "Songti SC", "STSong", "Noto Serif SC", serif;
+        --sans: Arial, "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #081424; }
+      .scene {
+        --scrim: 5, 14, 38;
+        position: relative; isolation: isolate; width: 100%; height: 100vh; height: 100svh; overflow: hidden;
+        color: #fafaf8; font: 400 16px/1.65 var(--sans);
+        background: linear-gradient(180deg, var(--fb-d, #0c1f2c) 0%, var(--fb-b, #143a3a) 46%, var(--fb-a, #0d2438) 62%, #0a1f17 100%);
+        touch-action: pan-y pinch-zoom;
+      }
+      .meadow-layer {
+        position: absolute; inset: 0; overflow: hidden;
+        background: linear-gradient(135deg,
+          var(--fb-a, #0d2438) 0%,
+          var(--fb-b, #143a3a) 42%,
+          var(--fb-c, #275236) 68%,
+          var(--fb-d, #0c1f2c) 100%);
+      }
+      .meadow-canvas {
+        position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%;
+        pointer-events: none; image-rendering: pixelated;
+        opacity: 0; transition: opacity 600ms ease-out;
+      }
+      .meadow-canvas.is-ready { opacity: 1; }
+      .scene-scrim {
+        position: absolute; inset: 0; z-index: 1; pointer-events: none;
+        background:
+          linear-gradient(180deg,
+            rgba(var(--scrim), 0.52) 0%,
+            rgba(var(--scrim), 0.20) 10%,
+            rgba(var(--scrim), 0) 26%,
+            rgba(var(--scrim), 0) 72%,
+            rgba(var(--scrim), 0.52) 100%),
+          radial-gradient(120% 95% at 50% 45%, rgba(var(--scrim), 0) 56%, rgba(var(--scrim), 0.30) 100%);
+      }
+      .wordmark {
+        position: absolute; left: clamp(16px, 4vw, 48px); top: clamp(14px, 2.4svh, 26px); z-index: 3;
+        font-family: var(--serif); font-size: 22px; font-weight: 700; color: #fff;
+        text-shadow: 0 1px 14px rgba(2, 10, 30, 0.55);
+      }
+      .cards {
+        position: absolute; left: 50%; top: 47%; z-index: 3;
+        transform: translate(-50%, -50%);
+        display: flex; gap: clamp(18px, 4vw, 60px);
+        perspective: 900px;
+      }
+      .demo-card {
+        width: min(34vw, 240px); aspect-ratio: 0.716;
+        border-radius: 14px;
+        background: linear-gradient(150deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+        border: 1px solid rgba(255, 255, 255, 0.32);
+        box-shadow: 0 18px 44px rgba(2, 10, 24, 0.35);
+        backdrop-filter: blur(5px);
+        transform: rotateY(-9deg) rotateX(3deg);
+      }
+      .cards .demo-card:nth-child(2) { transform: rotateY(9deg) rotateX(-3deg); }
+      .meta {
+        position: absolute; left: 50%; bottom: clamp(14px, 2svh, 22px); z-index: 3;
+        transform: translateX(-50%); width: min(calc(100% - 48px), 560px);
+        display: flex; justify-content: center; gap: 28px;
+        border-top: 1px solid rgba(255, 255, 255, 0.32); padding-top: 6px;
+        font-size: 13px; color: rgba(255, 255, 255, 0.88);
+        text-shadow: 0 1px 2px rgba(2, 10, 30, 0.75);
+      }
+      .hud {
+        position: absolute; right: clamp(14px, 3vw, 40px); top: clamp(14px, 2.4svh, 24px); z-index: 5;
+        display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center; max-width: 66vw;
+      }
+      .hud button {
+        appearance: none; border: 1px solid rgba(255, 255, 255, 0.45);
+        background: rgba(6, 18, 34, 0.55); color: #fff;
+        border-radius: 999px; padding: 7px 13px; font: 12px/1 var(--sans);
+        cursor: pointer; backdrop-filter: blur(4px);
+      }
+      .hud button[aria-pressed="true"] { background: #e9e2c8; color: #12242a; border-color: #e9e2c8; }
+      .hud .time-row {
+        flex-basis: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+        font: 11px/1.4 ui-monospace, Menlo, monospace; color: rgba(255, 255, 255, 0.9);
+        text-shadow: 0 1px 2px rgba(2, 10, 30, 0.7);
+      }
+      .hud input[type="range"] {
+        width: clamp(110px, 22vw, 230px); margin: 0; height: 18px;
+        accent-color: #e9e2c8; cursor: pointer;
+      }
+      .hud .stat {
+        flex-basis: 100%; text-align: right; font: 11px/1.45 ui-monospace, Menlo, monospace;
+        color: rgba(255, 255, 255, 0.86); text-shadow: 0 1px 2px rgba(2, 10, 30, 0.7);
+      }
+      @media (max-width: 560px) {
+        .wordmark { font-size: 18px; }
+        .hud { max-width: 68vw; }
+        .cards { gap: 16px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scene" id="scene">
+      <div class="meadow-layer" id="meadowLayer">
+        <canvas class="meadow-canvas" id="meadowCanvas" aria-hidden="true"></canvas>
+      </div>
+      <div class="scene-scrim" aria-hidden="true"></div>
+
+      <div class="wordmark">ShaneLevs</div>
+
+      <div class="hud">
+        <button id="btnFollow" aria-pressed="true">跟随本机时间</button>
+        <button id="btnDemo" aria-pressed="false">演示一天</button>
+        <button id="btn2" aria-pressed="true">2px 像素</button>
+        <button id="btn3" aria-pressed="false">3px 像素</button>
+        <button id="btnPause" aria-pressed="false">暂停</button>
+        <div class="time-row">
+          <input id="timeSlider" type="range" min="0" max="24" step="0.05" value="18" aria-label="预览时间" />
+          <span id="timeLabel">--:--</span>
+        </div>
+        <div class="stat" id="stat">初始化…</div>
+      </div>
+
+      <div class="cards" aria-hidden="true">
+        <div class="demo-card"></div>
+        <div class="demo-card"></div>
+      </div>
+
+      <div class="meta">
+        <span>@ShaneLevs/Capypara</span>
+        <span>@ShaneLevs/GoodJob</span>
+      </div>
+    </div>
+
+    <script>
+      // 俯视角像素穗波 · 时间光影样张：WebGL1 全屏片元 + 低分辨率画布 + 蓝噪声抖动调色板。
+      // 光影随本机时间在 9 个关键帧之间连续插值（调色板、太阳方位、投影/微阴影强度、穗尖碎光）。
+      // 仅用于方案评审，不改线上主页。所有性能数字为估算/样张观测。
+      ;(function () {
+        'use strict';
+
+        var BLUE_NOISE_64_BASE64 = 'zm/4kdZU8R2/FqUD5EeIEeE+y/5RMJm4h0/XnPd+IaT/eZE53CbzO8UMZNohqUIUnOZErtkGwDVzplwBQGqxTAVbvBaBKM+LYes9dphj+bRYkGkdsNcDbc4Sd2AO3FnRQxzlp1p9EabYhjSWU+2HwVsKazN+oluX1Sa7fOCdJYThmDPoZaJGri/Yhc0qwhl11irrmzx29Eky8K9BvDSICpfFZwe3z49NKHP5vwdvMvh50Jf1GspD6AqI9TTOVvS5IXutSsQI+W8RVLUN7jqkSQCpUwzJix/An4Qo55Vt9axSLIX2SDHvaOSzHEaj4h2sSim1VON3KWuqSGcakA1wPVP7DdR2O4jB555CbYtd0ZPyw4TeYqxV5GMY0lECyCVm2OuhHnabFsICWYzNfmC9jhHeggE8k7b6F8TdsU7HqNmfZ5Al7LQaXCt//CPcsx97MGpBI/YzD5U/u3KmgutGtw8+XL3XVat9PaXrNhDZQFrvZ6fDY9IOf1qXOnn9MIMS0rs4X51P45bTBcSqSwj4WuEPvJx7wtlr/g3bMF4YmXONzn8FN/okzeBuJmb+lSXMnC5F+COiTtsq8B2hCWXnRXUa8MkEgTK2SnU5ZpmDxESih9ZRGESlgiiYSvOswt8y/SCw5JRjiEYLkcarT7RyBH7YE3WK6DS9jG7OW9q6kyqriktyr/5qEd6R7xnmLWsXuCv6cLPuAlPOsncgiT8NYaBSbkTGFOi6V/UdfAzmOfLCT7LhVQprp0gEtkKAH1H4XOMQ2T8hochdJa/MV6jX7nldBzaRYcg55WMK0Vjseta+Cu4keK4wc6Q31kbDhl6oImmPNp7K/hnX7ZIv9J3MAb41o49ev4U1935FDok8BJNBzZ++3iaIohuA+J4ut5QiQomo2ZpN0xDsg2OgK9sSkz/7Br4feDuEYSRzqwxsO34cas8o8RXjUAGgwHD10GOyJeKARxJ1+1u8NUnBawVP+XLOWTkD/2GSJLgA+nCuUOK3fdVK71u2m8hKvedZ1q7pjvlJgLFCcJTVZeUsmh19/1MOZvSqy0AJ643aFIfgo8YyEfGEabU0x0faVpMbzDFsDVgsqonTAC72Dok9GJEmTacOu2UGns0orzwZWbZHxjSiwpAvVxiTsW0iqlf1Pxpij7Elw5cb6Wx9ojPmRYP2oMfpl2cTQehxU6bbZsD+dNE3hSXsx1T7DXjyjNd36hKLbO0e03rpZNdLy3gwmnO33EnleEHXVacH4xTOabQKYCOGPRr5y4GvldUheTGgRAVfwuBxQJIuhWG8S6QFOKlc0QFIrD2auyEznwHwvQzQKoECoV4L9y2EQLpYhSKb7b5I3rJ3u08qXhU8uvEM4oGz7xlWnNIbs9k54xbLbPeRKOWzhWHgC035f+Jdh0Zm7U+u/DbIi6tvwfCVMPzETzJ7lwRWLpwJ4L/9bYxbl8lSK5JCrQP0XncTpo4qgFYevHRPMfsWwHGKqRI/tB7ZohaSaCNy6Uch1A5gHnSmA27fF8fsa8/0jXSgSAjRJD9sEt54/M4ziUTD709o/bXhRdUTncl5lyzxNtFpx5P/NnvLOrrYnhC2aJpO2rLqR8+RsV84p4UUQWIwHNl8nOqz96G+YA2AZ7fhKZIA0juWCqqF8mcIQ9pVsANY7ilQbgazVPUIRIRZ3jH+gTuMF2Y28ieH/0sjt+epx+xYsDNRAYQ3IJg95SGfC1yscrsfXnkpVTi96qMcbuaPpHoVrdGW6SmMY8HzH43JAq4mxeGhfxFVyQd525JUA4JAjhTFddBj2lHKqb9T9nrWNvVJnfHJ5LOTIlmEudA9Ike734U+XRp03akScjyoSnnpXXEJUNi6luGpZcEybtMnt/dk5COmGY/yel0VkDFKxYkX2YEOPWkF/XfUL00Qgsj7ZDUP87bWoTVKzZTnvWMX00CX+LAjP20vGkL3DqDyUXULozx9/0iyCSvoz2/drxFopSpSwqaMTMsYq+eW9KlZBpHFoGoqUgB+/R5bLQj5iaMbvy+IZfXEg+qUWn60GY/dMM2UWLwv3nKjiEYImif+Vee4buse3C2fX0IBc2Iu3Xco6EV/zI3svmWu4X2bzjdY7X1M4ACfFVC00iThSjbFXK1JFtYFimbIOx+17l58wI81EJU4Wn+/cPWOu9scwUOdtFcK+hisPSSaC0C6TWolr9gNaqrIWt12OgRsyJftewH7g+lvm/FNEflZc8gzqQVF3nrO+60Z6QozzyRJoIXrFc+H2aZdcdpQ54tt1RXyxXVElP4eQo4pnPyriy8QaLsonWIttTwgwICf45YWUPHRb6EkTAJplEmvhVepe/8HVGs6I3RBLbkHecc0+CanjAKeIbwz03Tvtg9OzV30pFLgQdAaxlPirGLYMAVC03eNHVv2w4e74jrSYPEP5GU2u9SP+MCZ78qK96IbWrGDXzfdTuxgfqEHYjfYfh0/uIAgq41t8IYGcZAPR7GI/KgrvTywDDZgnil8vyGbQ8YWmHUqrU0CYhVQI2REvd8TRu+3aMqJC8RN34bAV5jicQrZN/YITK81pf0px+pswV0U3GjqlXjL7hdV9glr3H4osNpI7huD5K564JvqMI5rmswJfxstpjz0G7An+harLPCRxmR7vhjhX9RDf1iVGyx9SJ0CUtUhRW+x142qMrlP+YpcCcRnoi7VObgOctMB/jmrWOWU+m3TWZduRJJ1ScFeQhOhVOqSdiSWFbfzOtuy6MqI9y+EquGQDT5zS+6VAG8746t9PvNWHIxcyUyugVUjeNIyTK8Rgrgw78kN5tQBgrD/KtIdPrfMUuNtAKNSDG0gOrFwwQlbMf3AJMsXX9a+HZYs0xmRynCm+yyXHui53ZYVu2TdJ0jmBH1UtTdooCDgb0mIqmf6CYKsNc92jD70p1zfGUzzo9CBYZrleziig+9Va/1LvQ3qRgV90T5lEkhp+IMDnMqOYqPcIJyG9FPMOJm/A+MtTKMm8WAd5sJmlcgKesuZKm0bRq0EUrP7J0sUzJ0EqGCBKrjYaar2jaXILqk/6nM4/xi/QV7REym4jWIX61h3wZBr10WZtkwn1hpOiv9AY+eLuPAv3IsSa8DddbQ6h+E02p5UjRYwVgnffxrVXL8hU614K5TorXNK3gf1fqE11Q/zGbx8Bob8oXztNbcmpwO+Tw18ZsNC55hZBpAl7VIas2oU8zrix7F0OlLtjgykh9YGyfJsCDT8g6UxT88etIxGrVo57skzXQu/klfmctKAON2Vzxakdh85rvRI0WXCefZGzXOaXYEe68CeajHNRPNokTtQtIpWxhBkvZNvQPhjKeJzphNq4K9FLGcGmxhM9p8eXfw0U/DRgMkve6cNnSyRAK0kvQf/SJUoAbT8el0ZLt6jFM8m45k91OkSqd0GfM2SIsRTniB10vms28VhtS5sykSuhLcHYaIUaeUf/EHKXeaCUdU0p2/QX+VNHqjE6IC5W3vrRHW3HnpJKFzAlk+2C/5/1z/rixNKgTwliN8Q6osFaCHflyr6T5O6Vopw3B2jOe5oi90QOYPFcpQ8CZpBDvwglK0GWvSPsf2GNR3xOGpKLJMBvVWdwg1y7EeceD68oe3HSnC+O9oCzzqsCLZNdMYOsiBXu+yjEy7h0GuzVdRvwzRl38EvZwLKbeOkd9Od5a5f9W4j5GH0pcsAslnPFVR8OY8T5FqlhSjiZO81jfkrhkX2lnokUfmuhVAm9YwsoEvvhhWbTdalQBRRyARXH4MRwzmohzYbilQzafEgh/ss2gz1soAcarVLfBeY0hRgqNxwxQNB1ZlkQATsvhJ05AS2HMxBeOgjgfCbuiuO7LTOQ3neDtS5otgjv5XTN6thnLdnUZ4vyfcM6cSoQ3e55QdUnzHisnENudx6nl+UNcdjfJZb9rURxlgweWT6R3MxY/olmV5HeAZB6H8VTnbjG0N/0yLndkmaOZJYLf5VJ5Q9yh1kjFLzN4kcyytF2q9O+DzcKaE2aZGo3hzSEazYCaePULXpJ/+VbKxc+rgLkL7sApY8vgfeYNUUbMsEhdBr8YC0/ROmJcPmV2yq/hSBH54Pv3EB2VD/B0iwhjuWVoLgGsoDgWXBTtIML6BA2GpRK8xw/V6LsR99uu+OseEYq0wr13ZE0GJ6m0PuC3jEYuvOhlDzi7B6JcNs8VvF6iC4N2/yPqzZM4n1unHhhCal94etShmlLEH5n000HkhkOMQPpFkFmegbsAAwuJBQMphGK2mpOiDQP+WKN50oAHFF+F/AiVUfmRJZIj6YFlTLBzplEePGdunCaQDQd6Xrf5n4cInuyDeGTvrLc9sizeSsBbngFulmmApbuBHdfrbZpI4MKaDfdPCy3nvG7WSy8nnD25M1WJcMUYQv8VbCC9YmU98xGapuvC1ejEekYoISbft8V5XHTL32pXHKTfwxXBbIdu5ECL47aA6jTQSLLUOXUiC5fPQn0bLilK0VjT9gtAKTu0lh4ArUoQ/iF/Y7vE6SN9cIeCqCGEYtlhxmn4c+3lKt0WKQJ8yM9zS25nTbD678YAOoR3EXPV8k4G/6nc08Z9V9/COUd+w9b69Wm+kmzBuiQvmr2mfQ7HrUrgnmuiKZM4MY/apGH27TWKAYumsriEHmxo7cpP98zkm4LRp19KkpD6NAVrUax48l0AKIaK/vcMFhDjuNswNXOPBHd1r6BW3kwlR25VycDIMoykzqn8x0FjNjIlgGvJ4Qh1nljBNW7MWKzvMsZ0v+uXsy3UULU40h4pnuUiicvoQhx6cujs62SyueAb0psuhA/2WPOgpV35i2ferMOXEp89Y7r8lGmnQ4XwJ7oN+ECF5C86HDhdcyuE94GcRu/hfaapIP2GY/fw/wiD/XkUxywZsD2X73sSVJ9glDm4noTGSYegxpLuO7HK3bQxfDMajXmBBwJ1/9pwDTOKvYhkVhpD33UbMd7aZX0q9l+RDNMhxasC3EG2GKyWmnw2AS1LMBwyb9oNAGg07qaryTWedsIL1O27ATP3tmkPdeCDSz5AvKLHHihjDHGHIzGn6p84rfd+tLbqg82hA2giL7MqWAPdxXuk2OYvidL4Ej+hCLPvd5kjfvicnnKsAcf5vwIpFLgLmfBEicX/KQ4MVUO2gIuT6YENST8nS37VfVsXNQGPWSchU03x8+vwuqXM1LtdEKWsYZaEueD1aiQt1RxXHUZPIVW8/4dAu1JESd5yLAUJ8f+4RaJwhOnxePQgWV5c9mK6jugqTGeVPU8Dicdiekgi7mpdQtvHLS8m20ETqmAjGa3CePOKrYUW68BnaO7X3bY8E247DNhzHbbsjxXyaiRb8Oy0NnB+eQahSK5gDbYvKYRwN++x6NPgQukPx7Vu3CdUCyZsUcgi79iVrVphNDLawAdZpDbP5buiGnNYC6CXiK5F4i+6s2JLVHxGUyuU4TwnC1XZpO6bB8zGDWJ7mIHVP/hhLwSuSZxhfrMg==';
+
+        // 24 小时关键帧（颜色由暗到亮 8 色）。两端环绕插值：21:00 → 次日 00:00。
+        var TIME_KEYS = [
+          { h: 0.0,  colors: ['#060f1c', '#081826', '#0b2230', '#0e3034', '#134036', '#1e543a', '#3a7045', '#a9c7ba'], pow: 0.42, shadow: 0.55, glint: 0.85, scrim: [4, 10, 22] },
+          { h: 5.0,  colors: ['#091522', '#0c202b', '#122b32', '#183a36', '#224c38', '#33623c', '#5d7d4c', '#c8c79a'], pow: 0.50, shadow: 0.70, glint: 0.90, scrim: [6, 14, 24] },
+          { h: 6.5,  colors: ['#101a24', '#16242c', '#22322f', '#30422f', '#465430', '#6a6a38', '#a78c4a', '#f2d38f'], pow: 0.72, shadow: 0.95, glint: 1.00, scrim: [18, 14, 20] },
+          { h: 9.0,  colors: ['#13251a', '#1a361e', '#244c20', '#306324', '#42802a', '#5f9c32', '#98c14a', '#f0e88e'], pow: 0.95, shadow: 1.00, glint: 1.00, scrim: [8, 22, 16] },
+          { h: 13.0, colors: ['#102417', '#183a1c', '#235220', '#306b25', '#44842a', '#5f9d30', '#93be40', '#e2e884'], pow: 1.00, shadow: 1.00, glint: 1.00, scrim: [8, 24, 14] },
+          { h: 16.0, colors: ['#162414', '#203417', '#2c451a', '#3d561d', '#566a22', '#7a8530', '#b2a445', '#f4df86'], pow: 0.95, shadow: 1.00, glint: 1.00, scrim: [16, 22, 14] },
+          { h: 18.0, colors: ['#1a2016', '#262c18', '#37381a', '#4c441c', '#66531f', '#8a7029', '#c29a43', '#f8e08a'], pow: 0.80, shadow: 1.00, glint: 1.00, scrim: [20, 16, 22] },
+          { h: 19.75, colors: ['#0a1a2c', '#0e2733', '#123836', '#194e36', '#256a36', '#438b3f', '#8fb34d', '#eadb8b'], pow: 0.58, shadow: 0.80, glint: 0.95, scrim: [5, 14, 38] },
+          { h: 21.0, colors: ['#081424', '#0a1e2c', '#0e2a33', '#123836', '#1a4838', '#2a5f3e', '#447a4d', '#b9cfbc'], pow: 0.46, shadow: 0.60, glint: 0.90, scrim: [4, 10, 26] }
+        ];
+
+        var VERT = [
+          'attribute vec2 a_pos;',
+          'void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }'
+        ].join('\n');
+
+        var FRAG = [
+          'precision highp float;',
+          'uniform vec2 u_res;',
+          'uniform float u_time;',
+          'uniform float u_levels;',
+          'uniform vec2 u_light;',      // 太阳/月亮方位在草地平面上的投影
+          'uniform float u_lightPow;',  // 环境光强（夜间低、正午高）
+          'uniform float u_shadow;',    // 定向受光/微阴影强度
+          'uniform float u_glint;',     // 穗尖碎光强度
+          'uniform sampler2D u_noise;',
+          'uniform sampler2D u_palette;',
+          'float hash21(vec2 p) {',
+          '  p = fract(p * vec2(123.34, 456.21));',
+          '  p += dot(p, p + 45.32);',
+          '  return fract(p.x * p.y);',
+          '}',
+          'float vnoise(vec2 p) {',
+          '  vec2 i = floor(p);',
+          '  vec2 f = fract(p);',
+          '  f = f * f * (3.0 - 2.0 * f);',
+          '  float a = hash21(i);',
+          '  float b = hash21(i + vec2(1.0, 0.0));',
+          '  float c = hash21(i + vec2(0.0, 1.0));',
+          '  float d = hash21(i + vec2(1.0, 1.0));',
+          '  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);',
+          '}',
+          'void main() {',
+          '  vec2 frag = gl_FragCoord.xy;',
+          '  // 归一化坐标：y 以屏高为单位 [-0.5, 0.5]，x 按宽高比延伸',
+          '  vec2 p = (frag - 0.5 * u_res) / u_res.y;',
+          '  float t = u_time;',
+          '  vec2 L = normalize(u_light + vec2(1e-5, 0.0));',
+          '  vec2 d1 = normalize(vec2(1.0, 0.42));',
+          '  vec2 perp = vec2(-d1.y, d1.x);',
+          '  // 阵风块随风整体平移：块向 d1 方向推进（约 16~18 秒穿过一屏）',
+          '  vec2 w = p - d1 * t * 0.055;',
+          '  float wa = dot(w, d1);',
+          '  float wc = dot(w, perp);',
+          '  // 两块不同尺度 + 反向漂移：不规则、随机、会缓慢变形的风块（不是条纹）',
+          '  float nA = vnoise(vec2(wa * 2.7, wc * 4.2) + vec2(3.1, 7.3));',
+          '  float nB = vnoise(vec2(wa * 5.6, wc * 8.0) + vec2(-4.2, 1.7) + vec2(t * 0.022, -t * 0.016));',
+          '  float field = nA * 0.62 + nB * 0.38;',
+          '  float wind = smoothstep(0.36, 0.66, field);',
+          '  // 沿光向再采一次同一块场：受光侧与背光侧边缘错开 → 明暗跟着风块与太阳方位走',
+          '  vec2 wL = w + L * 0.055;',
+          '  float la = dot(wL, d1);',
+          '  float lc = dot(wL, perp);',
+          '  float nAL = vnoise(vec2(la * 2.7, lc * 4.2) + vec2(3.1, 7.3));',
+          '  float nBL = vnoise(vec2(la * 5.6, lc * 8.0) + vec2(-4.2, 1.7) + vec2(t * 0.022, -t * 0.016));',
+          '  float fieldL = nAL * 0.62 + nBL * 0.38;',
+          '  float windL = smoothstep(0.36, 0.66, fieldL);',
+          '  float dirBias = clamp(wind - windL, -1.0, 1.0) * u_shadow;',
+          '  // 大尺度明暗池（云影 / 地形受光），夜间减弱',
+          '  float pool = vnoise((p - d1 * t * 0.012) * 1.9 + vec2(1.3, 4.4));',
+          '  pool = smoothstep(0.28, 0.86, pool);',
+          '  // 静态草丝：沿风向拉长的各向异性噪声；风块经过时草纹被梳动',
+          '  vec2 leanOff = d1 * (wind * 0.016 + dirBias * 0.007);',
+          '  vec2 q = p - leanOff;',
+          '  float along = dot(q, d1);',
+          '  float across = dot(q, perp);',
+          '  float grainA = vnoise(vec2(across * 205.0 + (nA - 0.5) * 7.0, along * 23.0 - t * 0.22));',
+          '  float grainB = vnoise(vec2(across * 420.0, along * 55.0) + vec2(7.1, 3.3));',
+          '  float grain = grainA * 0.68 + grainB * 0.32;',
+          '  // 草丛团块（深浅斑块）',
+          '  float tuft = vnoise(p * 13.0 + vec2(4.0, 1.0));',
+          '  // 合成标量亮度：阵风块受光提亮，背光侧边缘压暗，平静区偏暗',
+          '  float tone = 0.40',
+          '    + 0.20 * (pool - 0.5) * u_lightPow',
+          '    + 0.36 * wind',
+          '    - 0.22 * (1.0 - wind)',
+          '    + 0.30 * (grain - 0.5)',
+          '    + 0.09 * (tuft - 0.5)',
+          '    + 0.42 * dirBias;',
+          '  // 受光风块边缘的金色（或月白）穗尖碎光：只点亮少量像素',
+          '  float px = hash21(floor(frag));',
+          '  float sparkGate = mix(0.975, 0.955, u_glint);',
+          '  float litWind = clamp(wind + 0.45 * dirBias, 0.0, 1.0);',
+          '  float spark = step(sparkGate, px) * step(0.72, litWind * (0.45 + 0.55 * grain));',
+          '  tone = clamp(tone, 0.0, 1.0);',
+          '  // 蓝噪声抖动量化到调色板',
+          '  float scaled = tone * (u_levels - 1.0);',
+          '  float fl = floor(scaled);',
+          '  float frac = scaled - fl;',
+          '  float bn = texture2D(u_noise, floor(frag) / 64.0).r;',
+          '  float idx = fl + step(bn, frac);',
+          '  idx = mix(idx, u_levels - 1.0, step(0.5, spark));',
+          '  idx = clamp(idx, 0.0, u_levels - 1.0);',
+          '  vec3 col = texture2D(u_palette, vec2((idx + 0.5) / u_levels, 0.5)).rgb;',
+          '  gl_FragColor = vec4(col, 1.0);',
+          '}',
+        ].join('\n');
+
+        function decodeBlueNoise() {
+          var binary = atob(BLUE_NOISE_64_BASE64);
+          var bytes = new Uint8Array(binary.length);
+          for (var i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+          return bytes;
+        }
+
+        function parseHex(hex) {
+          var n = parseInt(hex.slice(1), 16);
+          return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+        }
+
+        function toHex(c) {
+          function p(v) {
+            var s = Math.max(0, Math.min(255, Math.round(v * 255))).toString(16);
+            return s.length < 2 ? '0' + s : s;
+          }
+          return '#' + p(c[0]) + p(c[1]) + p(c[2]);
+        }
+
+        function mix(a, b, t) { return a + (b - a) * t; }
+
+        function phaseName(h) {
+          if (h < 4.5) return '夜晚';
+          if (h < 6.0) return '黎明';
+          if (h < 8.5) return '清晨';
+          if (h < 11.5) return '上午';
+          if (h < 14.0) return '正午';
+          if (h < 17.0) return '午后';
+          if (h < 19.0) return '黄昏';
+          if (h < 21.0) return '暮色';
+          return '夜晚';
+        }
+
+        // 按本机时间小时数（含小数）在关键帧之间线性插值，返回该时刻的光影状态。
+        function sampleLighting(hour) {
+          hour = ((hour % 24) + 24) % 24;
+          var i = TIME_KEYS.length - 1;
+          for (var k = 0; k < TIME_KEYS.length; k += 1) {
+            if (hour >= TIME_KEYS[k].h) i = k;
+          }
+          var a = TIME_KEYS[i];
+          var b = TIME_KEYS[(i + 1) % TIME_KEYS.length];
+          var bH = b.h > a.h ? b.h : b.h + 24;
+          var t = Math.max(0, Math.min(1, (hour - a.h) / (bH - a.h)));
+          var colors = [];
+          for (var c = 0; c < 8; c += 1) {
+            var ca = parseHex(a.colors[c]);
+            var cb = parseHex(b.colors[c]);
+            colors.push([mix(ca[0], cb[0], t), mix(ca[1], cb[1], t), mix(ca[2], cb[2], t)]);
+          }
+          var scrim = [
+            Math.round(mix(a.scrim[0], b.scrim[0], t)),
+            Math.round(mix(a.scrim[1], b.scrim[1], t)),
+            Math.round(mix(a.scrim[2], b.scrim[2], t))
+          ];
+          // 太阳/月亮方位：6 点东（+x）、12 点南（+y）、18 点西（-x）、0 点北（-y）
+          var ang = (hour - 6) / 24 * Math.PI * 2;
+          return {
+            hour: hour,
+            colors: colors,
+            hex: [toHex(colors[0]), toHex(colors[3]), toHex(colors[6]), toHex(colors[1])],
+            scrim: scrim,
+            light: [Math.cos(ang), Math.sin(ang) * 0.9],
+            pow: mix(a.pow, b.pow, t),
+            shadow: mix(a.shadow, b.shadow, t),
+            glint: mix(a.glint, b.glint, t)
+          };
+        }
+
+        function compile(gl, type, source) {
+          var shader = gl.createShader(type);
+          gl.shaderSource(shader, source);
+          gl.compileShader(shader);
+          if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+            console.error('[meadow] shader compile failed: ' + (gl.getShaderInfoLog(shader) || ''));
+            gl.deleteShader(shader);
+            return null;
+          }
+          return shader;
+        }
+
+        function createRenderer(gl) {
+          var vs = compile(gl, gl.VERTEX_SHADER, VERT);
+          var fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
+          if (!vs || !fs) return null;
+          var program = gl.createProgram();
+          gl.attachShader(program, vs);
+          gl.attachShader(program, fs);
+          gl.linkProgram(program);
+          gl.deleteShader(vs);
+          gl.deleteShader(fs);
+          if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+            console.error('[meadow] program link failed: ' + (gl.getProgramInfoLog(program) || ''));
+            return null;
+          }
+
+          var buffer = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+          var aPos = gl.getAttribLocation(program, 'a_pos');
+
+          // 蓝噪声 64x64（单元 0）：与 aurora.js 同一份贴图
+          var noise = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, noise);
+          gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 64, 64, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, decodeBlueNoise());
+
+          // 调色板 8x1 RGBA（单元 1）
+          var palette = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, palette);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+          gl.useProgram(program);
+          gl.uniform1i(gl.getUniformLocation(program, 'u_noise'), 0);
+          gl.uniform1i(gl.getUniformLocation(program, 'u_palette'), 1);
+          var uRes = gl.getUniformLocation(program, 'u_res');
+          var uTime = gl.getUniformLocation(program, 'u_time');
+          var uLevels = gl.getUniformLocation(program, 'u_levels');
+          var uLight = gl.getUniformLocation(program, 'u_light');
+          var uLightPow = gl.getUniformLocation(program, 'u_lightPow');
+          var uShadow = gl.getUniformLocation(program, 'u_shadow');
+          var uGlint = gl.getUniformLocation(program, 'u_glint');
+
+          var lightState = { light: [0, 1], pow: 1, shadow: 1, glint: 1 };
+
+          function setPalette(colors) {
+            var bytes = new Uint8Array(colors.length * 4);
+            for (var i = 0; i < colors.length; i += 1) {
+              bytes[i * 4] = Math.round(colors[i][0] * 255);
+              bytes[i * 4 + 1] = Math.round(colors[i][1] * 255);
+              bytes[i * 4 + 2] = Math.round(colors[i][2] * 255);
+              bytes[i * 4 + 3] = 255;
+            }
+            gl.activeTexture(gl.TEXTURE1);
+            gl.bindTexture(gl.TEXTURE_2D, palette);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, colors.length, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+            gl.uniform1f(uLevels, colors.length);
+          }
+
+          return {
+            setPalette: setPalette,
+            setLight: function (state) {
+              lightState = state;
+            },
+            draw: function (columns, rows, time) {
+              gl.viewport(0, 0, columns, rows);
+              gl.useProgram(program);
+              gl.uniform2f(uRes, columns, rows);
+              gl.uniform1f(uTime, time);
+              gl.uniform2f(uLight, lightState.light[0], lightState.light[1]);
+              gl.uniform1f(uLightPow, lightState.pow);
+              gl.uniform1f(uShadow, lightState.shadow);
+              gl.uniform1f(uGlint, lightState.glint);
+              gl.enableVertexAttribArray(aPos);
+              gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+              gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+              gl.drawArrays(gl.TRIANGLES, 0, 3);
+            },
+            dispose: function () {
+              gl.deleteTexture(noise);
+              gl.deleteTexture(palette);
+              gl.deleteBuffer(buffer);
+              gl.deleteProgram(program);
+            }
+          };
+        }
+
+        var canvas = document.getElementById('meadowCanvas');
+        var layer = document.getElementById('meadowLayer');
+        var scene = document.getElementById('scene');
+        var stat = document.getElementById('stat');
+        var timeSlider = document.getElementById('timeSlider');
+        var timeLabel = document.getElementById('timeLabel');
+        var FPS = 30;
+        var CELLS = { 2: 2, 3: 3 };
+
+        var gl = null;
+        var renderer = null;
+        var cols = 0;
+        var rows = 0;
+        var cell = 2;
+        var time = 0;
+        var paused = false;
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var visible = document.visibilityState !== 'hidden';
+        var frameId = 0;
+        var lastTick = 0;
+        var lastDraw = -Infinity;
+        var interval = 1000 / FPS;
+        var statWindowStart = 0;
+        var statFrames = 0;
+        var drawMs = 0;
+
+        var mode = 'follow'; // follow（跟随本机时间）| manual（拖滑块）| demo（演示一天）
+        var manualHour = 18;
+        var demoHour = 18;
+        var lastAppliedHour = -999;
+        var lightState = null;
+
+        function currentHour() {
+          if (mode === 'follow') {
+            var d = new Date();
+            return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+          }
+          if (mode === 'demo') return demoHour;
+          return manualHour;
+        }
+
+        function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+        function applyLighting(hour) {
+          var L = sampleLighting(hour);
+          lightState = L;
+          lastAppliedHour = hour;
+          if (renderer) {
+            renderer.setPalette(L.colors);
+            renderer.setLight(L);
+          }
+          scene.style.setProperty('--scrim', L.scrim.join(','));
+          scene.style.setProperty('--fb-a', L.hex[0]);
+          scene.style.setProperty('--fb-b', L.hex[1]);
+          scene.style.setProperty('--fb-c', L.hex[2]);
+          scene.style.setProperty('--fb-d', L.hex[3]);
+          var h24 = ((hour % 24) + 24) % 24;
+          var hh = Math.floor(h24);
+          var mm = Math.floor((h24 - hh) * 60);
+          var prefix = mode === 'follow' ? '本机 ' : mode === 'demo' ? '演示 ' : '预览 ';
+          timeLabel.textContent = prefix + pad2(hh) + ':' + pad2(mm) + ' · ' + phaseName(h24);
+          timeSlider.value = String(h24);
+          draw();
+        }
+
+        function draw() {
+          if (!renderer || !cols || !rows) return;
+          var t0 = performance.now();
+          renderer.draw(cols, rows, time);
+          drawMs = performance.now() - t0;
+          canvas.classList.add('is-ready');
+        }
+
+        function pixelsText() {
+          var n = cols * rows;
+          return (Math.round(n / 1000) / 10) + ' 万像素/帧';
+        }
+
+        function resize() {
+          if (!renderer) return;
+          var dpr = window.devicePixelRatio || 1;
+          var deviceCell = Math.max(1, Math.round(cell * dpr));
+          var snapped = deviceCell / dpr;
+          var style = getComputedStyle(layer);
+          var width = parseFloat(style.width) || layer.offsetWidth;
+          var height = parseFloat(style.height) || layer.offsetHeight;
+          cols = Math.max(1, Math.ceil(width / snapped));
+          rows = Math.max(1, Math.ceil(height / snapped));
+          canvas.width = cols;
+          canvas.height = rows;
+          canvas.style.width = cols * snapped + 'px';
+          canvas.style.height = rows * snapped + 'px';
+          draw();
+          if (paused || reduced) sync();
+        }
+
+        function stop() {
+          if (frameId) {
+            cancelAnimationFrame(frameId);
+            frameId = 0;
+          }
+        }
+
+        function updateStat(now) {
+          statFrames += 1;
+          if (!statWindowStart) statWindowStart = now;
+          var elapsed = now - statWindowStart;
+          if (elapsed >= 500) {
+            var fps = Math.round(statFrames * 1000 / elapsed);
+            stat.textContent = cols + '×' + rows + ' 格 · ' + fps + 'fps · 提交 ' +
+              drawMs.toFixed(2) + 'ms · ' + pixelsText();
+            statWindowStart = now;
+            statFrames = 0;
+          }
+        }
+
+        function tick(now) {
+          frameId = requestAnimationFrame(tick);
+          if (!lastTick) lastTick = now;
+          var delta = Math.min((now - lastTick) / 1000, 0.1);
+          lastTick = now;
+          if (!paused) {
+            time += delta;
+            if (mode === 'demo') demoHour = (demoHour + delta * 1.6) % 24;
+          }
+          if (now - lastDraw >= interval - 2) {
+            lastDraw = now;
+            var drawnByLighting = false;
+            if (mode === 'follow') {
+              var h = currentHour();
+              if (lastAppliedHour < 0 || Math.abs(h - lastAppliedHour) > 0.02) {
+                applyLighting(h);
+                drawnByLighting = true;
+              }
+            } else if (mode === 'demo') {
+              applyLighting(demoHour);
+              drawnByLighting = true;
+            }
+            if (!drawnByLighting) draw();
+            updateStat(now);
+          }
+        }
+
+        function start() {
+          if (frameId || reduced || paused || !visible || !renderer) return;
+          lastTick = 0;
+          lastDraw = -Infinity;
+          statWindowStart = 0;
+          statFrames = 0;
+          frameId = requestAnimationFrame(tick);
+        }
+
+        function sync() {
+          if (reduced) {
+            stop();
+            time = 3.4;
+            applyLighting(currentHour());
+            stat.textContent = 'prefers-reduced-motion：静态帧 · ' + cols + '×' + rows + ' 格';
+            return;
+          }
+          if (paused) {
+            stop();
+            draw();
+            stat.textContent = '已暂停 · ' + cols + '×' + rows + ' 格 · ' + pixelsText();
+            return;
+          }
+          if (visible) start();
+          else stop();
+        }
+
+        function setButtons() {
+          document.getElementById('btnFollow').setAttribute('aria-pressed', String(mode === 'follow'));
+          document.getElementById('btnDemo').setAttribute('aria-pressed', String(mode === 'demo'));
+          document.getElementById('btn2').setAttribute('aria-pressed', String(cell === 2));
+          document.getElementById('btn3').setAttribute('aria-pressed', String(cell === 3));
+          document.getElementById('btnPause').setAttribute('aria-pressed', String(paused));
+          document.getElementById('btnPause').textContent = paused ? '继续' : '暂停';
+        }
+
+        function mount() {
+          var opts = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' };
+          try {
+            gl = canvas.getContext('webgl', opts) || canvas.getContext('experimental-webgl', opts);
+          } catch (e) {
+            gl = null;
+          }
+          if (!gl) {
+            stat.textContent = 'WebGL 不可用：显示 CSS 渐变兜底';
+            return;
+          }
+          renderer = createRenderer(gl);
+          if (!renderer) {
+            stat.textContent = 'WebGL 初始化失败：显示 CSS 渐变兜底';
+            return;
+          }
+
+          canvas.addEventListener('webglcontextlost', function (event) {
+            event.preventDefault();
+            stop();
+            canvas.classList.remove('is-ready');
+            stat.textContent = 'WebGL 上下文丢失：已停帧';
+          });
+          canvas.addEventListener('webglcontextrestored', function () {
+            if (!gl) return;
+            renderer = createRenderer(gl);
+            if (!renderer) return;
+            resize();
+            applyLighting(currentHour());
+            sync();
+          });
+
+          resize();
+          applyLighting(currentHour());
+          sync();
+        }
+
+        var resizeTimer = 0;
+        window.addEventListener('resize', function () {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(resize, 120);
+        });
+        document.addEventListener('visibilitychange', function () {
+          visible = document.visibilityState !== 'hidden';
+          sync();
+        });
+        var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (mq.addEventListener) {
+          mq.addEventListener('change', function (event) {
+            reduced = event.matches;
+            sync();
+          });
+        }
+
+        document.getElementById('btnFollow').addEventListener('click', function () {
+          mode = 'follow';
+          lastAppliedHour = -1;
+          setButtons();
+          applyLighting(currentHour());
+        });
+        document.getElementById('btnDemo').addEventListener('click', function () {
+          if (mode === 'demo') {
+            mode = 'follow';
+            lastAppliedHour = -1;
+          } else {
+            mode = 'demo';
+            demoHour = currentHour();
+          }
+          setButtons();
+          applyLighting(currentHour());
+        });
+        timeSlider.addEventListener('input', function () {
+          manualHour = parseFloat(timeSlider.value) || 0;
+          mode = 'manual';
+          setButtons();
+          applyLighting(manualHour);
+        });
+        document.getElementById('btn2').addEventListener('click', function () { cell = CELLS[2]; setButtons(); resize(); });
+        document.getElementById('btn3').addEventListener('click', function () { cell = CELLS[3]; setButtons(); resize(); });
+        document.getElementById('btnPause').addEventListener('click', function () {
+          paused = !paused;
+          setButtons();
+          sync();
+        });
+
+        setButtons();
+        mount();
+
+        // 给截图/验收脚本用的小钩子
+        window.__meadowSample = {
+          setTimeOfDay: function (h) {
+            manualHour = ((h % 24) + 24) % 24;
+            mode = 'manual';
+            lastAppliedHour = manualHour;
+            setButtons();
+            applyLighting(manualHour);
+          },
+          followLocal: function () {
+            mode = 'follow';
+            lastAppliedHour = -1;
+            setButtons();
+            applyLighting(currentHour());
+          },
+          setCell: function (v) { cell = v; setButtons(); resize(); },
+          pause: function (v) { paused = !!v; setButtons(); sync(); },
+          setTime: function (v) { time = v; draw(); },
+          get state() {
+            return {
+              cols: cols, rows: rows, cell: cell, mode: mode,
+              hour: currentHour(), time: time,
+              light: lightState ? { pow: lightState.pow, shadow: lightState.shadow, glint: lightState.glint, dir: lightState.light } : null,
+              label: timeLabel.textContent
+            };
+          }
+        };
+      })();
+    </script>
+  </body>
+</html>
