@@ -644,15 +644,13 @@ void main() {
     base.height = FACE_H
     var bctx = base.getContext('2d')
 
-    var theme = config.theme === 'light' ? 'light' : 'dark'
-    // Warm botanical tones that sit on the meadow instead of cold paper / pure black.
-    var ink = theme === 'light' ? '#25311d' : '#f6f1df'
-    var muted = theme === 'light' ? 'rgba(37,49,29,0.72)' : 'rgba(246,241,223,0.74)'
-    var line = theme === 'light' ? 'rgba(57,74,35,0.24)' : 'rgba(240,225,168,0.22)'
+    // Both faces sit on the same moss glass now, so ink is light on both.
+    var ink = '#f6f1df'
+    var muted = 'rgba(246,241,223,0.84)'
     var accent = config.accent || '#2152e7'
     var rim = config.rim || '#a9d4ff'
 
-    var art = { x: 118, y: 152, w: 394, h: 336 }
+    var art = { x: 118, y: 128, w: 394, h: 336 }
     var artX = art.x
     var artY = art.y
     var artW = art.w
@@ -662,7 +660,7 @@ void main() {
     var logoReady = false
     var logoAspect = config.aspect || 1
     var dots = null
-    var cols = 168
+    var cols = 132
     var rows = Math.round((cols * artH) / artW)
 
     var pointer = { x: 0.5, y: 0.5, inside: false }
@@ -688,16 +686,6 @@ void main() {
     gridCanvas.height = rows
     var gridCtx = gridCanvas.getContext('2d')
 
-    var rounded = function (c, x, y, w, h, r) {
-      c.beginPath()
-      c.moveTo(x + r, y)
-      c.arcTo(x + w, y, x + w, y + h, r)
-      c.arcTo(x + w, y + h, x, y + h, r)
-      c.arcTo(x, y + h, x, y, r)
-      c.arcTo(x, y, x + w, y, r)
-      c.closePath()
-    }
-
     var spaced = function (c, text, x, y, gap) {
       var chars = text.split('')
       var total = 0
@@ -712,42 +700,31 @@ void main() {
       return total
     }
 
-    // Frosted-glass card: the painted base is translucent so the CSS
-    // backdrop-filter on .holo-card__face blurs the meadow showing through.
+    // The glass tint lives in CSS (.holo-card__face) so it follows the meadow's
+    // time-of-day palette. The canvas only carries a faint top wash plus crisp ink,
+    // and leaves the bottom empty so the face can dissolve into the grass.
     var paintBase = function () {
-      var g = bctx.createLinearGradient(0, 0, 0, FACE_H)
-      if (theme === 'light') {
-        // Warm straw / parchment glass
-        g.addColorStop(0, 'rgba(252,247,228,0.70)')
-        g.addColorStop(1, 'rgba(238,228,190,0.78)')
-      } else {
-        // Deep moss / forest glass
-        g.addColorStop(0, 'rgba(22,40,27,0.56)')
-        g.addColorStop(1, 'rgba(11,24,16,0.74)')
-      }
-      bctx.fillStyle = g
+      bctx.clearRect(0, 0, FACE_W, FACE_H)
+      var wash = bctx.createLinearGradient(0, 0, 0, FACE_H)
+      wash.addColorStop(0, 'rgba(255,250,226,0.12)')
+      wash.addColorStop(0.5, 'rgba(255,250,226,0.03)')
+      wash.addColorStop(1, 'rgba(255,250,226,0)')
+      bctx.fillStyle = wash
       bctx.fillRect(0, 0, FACE_W, FACE_H)
-
-      var glow = bctx.createRadialGradient(FACE_W / 2, 120, 20, FACE_W / 2, 120, 460)
-      glow.addColorStop(0, theme === 'light' ? 'rgba(255,248,220,0.5)' : 'rgba(235,214,130,0.10)')
-      glow.addColorStop(1, 'rgba(255,255,255,0)')
-      bctx.fillStyle = glow
-      bctx.fillRect(0, 0, FACE_W, FACE_H)
-
-      bctx.strokeStyle = line
-      bctx.lineWidth = 1.5
-      rounded(bctx, 18, 18, FACE_W - 36, FACE_H - 36, 22)
-      bctx.stroke()
 
       bctx.textAlign = 'center'
+      bctx.shadowColor = 'rgba(4,16,12,0.6)'
+      bctx.shadowBlur = 12
+      bctx.shadowOffsetY = 1
       bctx.fillStyle = ink
       bctx.font = '600 52px Georgia, "Songti SC", "STSong", serif'
-      bctx.fillText(config.name, FACE_W / 2, 636)
-
+      bctx.fillText(config.name, FACE_W / 2, 612)
       bctx.fillStyle = muted
-      bctx.font = '400 22px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif'
-      bctx.fillText(config.slogan, FACE_W / 2, 682)
-
+      bctx.font = '400 26px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif'
+      bctx.fillText(config.slogan, FACE_W / 2, 660)
+      bctx.shadowColor = 'transparent'
+      bctx.shadowBlur = 0
+      bctx.shadowOffsetY = 0
     }
 
     var buildDots = function () {
@@ -943,7 +920,6 @@ void main() {
     var face = host.getAttribute('data-face')
     var cfg = face === 'goodjob'
       ? {
-          theme: 'light',
           name: 'GoodJob',
           slogan: '求职的事，都可以找我。',
           logo: '/icons/goodjob-bee.svg',
@@ -954,7 +930,6 @@ void main() {
           accent: '#b07d22'
         }
       : {
-          theme: 'dark',
           name: 'Capypara',
           slogan: '一个地方，管好网关和Agent。',
           logo: '/icons/capypara-logo.svg',
@@ -975,13 +950,14 @@ void main() {
       scale: 1,
       edgeSparkle: 0,
       frame: 4,
-      glare: 0.4,
+      // The card lies flat on the grass: no tilt, no lift, no sheen that follows the pointer.
+      glare: 0,
       foilColor: '#efe2b6',
       radius: 20,
-      tiltMax: 14,
-      hoverScale: 1.04,
-      width: 432,
-      idle: true,
+      tiltMax: 0,
+      hoverScale: 1,
+      width: 336,
+      idle: false,
       onTick: cardFace.step,
       onPointer: cardFace.setPointer
     })

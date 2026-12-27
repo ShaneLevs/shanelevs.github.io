@@ -71,9 +71,10 @@
         background-color: var(--meadow-paper);
         touch-action: pan-y pinch-zoom;
         -webkit-tap-highlight-color: transparent;
-        /* Card size: fit both rows in the viewport. 0.716 is the card aspect ratio. */
-        --hc-size: min(432px, calc((100vh - 228px) * 0.716), calc((100vw - 48px - clamp(18px, 4vw, 64px)) / 2));
-        --hc-size: min(432px, calc((100svh - 228px) * 0.716), calc((100vw - 48px - clamp(18px, 4vw, 64px)) / 2));
+        /* Card size: fit both rows in the viewport, but keep the meadow the hero.
+           0.716 is the card aspect ratio. */
+        --hc-size: min(336px, calc((100vh - 300px) * 0.716), calc((100vw - 48px - clamp(18px, 4vw, 64px)) / 2));
+        --hc-size: min(336px, calc((100svh - 300px) * 0.716), calc((100vw - 48px - clamp(18px, 4vw, 64px)) / 2));
       }
       .meadow-layer {
         position: absolute; inset: 0; z-index: -10;
@@ -99,6 +100,16 @@
         transition: opacity 0.7s ease-out;
       }
       .meadow-layer canvas.is-ready { opacity: 1; }
+      /* Second meadow pass above the cards: only the blades that lean over a card edge. */
+      .meadow-front {
+        position: absolute; top: 0; left: 0; z-index: 2;
+        display: block;
+        pointer-events: none;
+        image-rendering: pixelated;
+        opacity: 0;
+        transition: opacity 0.7s ease-out;
+      }
+      .meadow-front.is-ready { opacity: 1; }
       a { color: inherit; }
       a:focus-visible, button:focus-visible, .lcard:focus-visible {
         outline: 2px solid var(--ink); outline-offset: 3px;
@@ -189,7 +200,7 @@
       .hc-slot .hc-meta { width: min(100%, var(--hc-size)); }
       .hc-slot .hc-meta {
         color: rgba(255, 255, 255, 0.92);
-        border-top-color: rgba(255, 255, 255, 0.32);
+        border-top-color: rgba(255, 255, 255, 0.2);
         text-shadow: 0 1px 2px rgba(2, 10, 30, 0.78), 0 0 12px rgba(2, 10, 30, 0.6);
       }
       .hc-meta a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
@@ -216,8 +227,8 @@
         .legal { font-size: 12px; padding: 5px 0 8px; }
         .hc-slot { gap: 6px; }
         .scene {
-          --hc-size: min(432px, calc((100vh - 168px) * 0.716), calc((100vw - 48px - clamp(18px, 4vw, 40px)) / 2));
-          --hc-size: min(432px, calc((100svh - 168px) * 0.716), calc((100vw - 48px - clamp(18px, 4vw, 40px)) / 2));
+          --hc-size: min(336px, calc((100vh - 210px) * 0.716), calc((100vw - 48px - clamp(18px, 4vw, 40px)) / 2));
+          --hc-size: min(336px, calc((100svh - 210px) * 0.716), calc((100vw - 48px - clamp(18px, 4vw, 40px)) / 2));
         }
       }
 
@@ -245,7 +256,7 @@
         .hc-slot { gap: clamp(6px, 1.2svh, 12px); }
       }
       @media (prefers-reduced-motion: reduce) {
-        .lcard, .plate, .btn-open, .arrow, .meadow-layer canvas { transition: none !important; }
+        .lcard, .plate, .btn-open, .arrow, .meadow-layer canvas, .meadow-front { transition: none !important; }
       }
     </style>
   </head>

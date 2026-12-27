@@ -61,8 +61,25 @@
     'uniform vec3 u_ptr;',       // pointer: xy in p-space, z = strength 0..1
     'uniform vec4 u_ringA;',     // click gust ring: xy origin, z age, w amplitude
     'uniform vec4 u_ringB;',
+    'uniform vec4 u_cardA;',     // card rect: centre.xy, half-size.xy in p-space
+    'uniform vec4 u_cardB;',
+    'uniform vec2 u_cardShape;', // x: corner radius in p-space
+    'uniform vec2 u_reach;',     // x: pressed band width, y: how far blades lean over a card edge
+    'uniform float u_pass;',     // 0 = ground under the cards, 1 = blades drawn over the card edges
     'uniform sampler2D u_noise;',
     'uniform sampler2D u_palette;',
+    'float cardSdf(vec2 p, vec4 c, float r) {',
+    '  vec2 q = abs(p - c.xy) - c.zw + r;',
+    '  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;',
+    '}',
+    'vec2 cardNormal(vec2 p, vec4 c, float r) {',
+    '  vec2 s = vec2(p.x >= c.x ? 1.0 : -1.0, p.y >= c.y ? 1.0 : -1.0);',
+    '  vec2 q = abs(p - c.xy) - c.zw + r;',
+    '  vec2 g = max(q, 0.0);',
+    '  float l = length(g);',
+    '  if (l > 1e-5) return s * (g / l);',
+    '  return s * (q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0));',
+    '}',
     'float hash21(vec2 p) {',
     '  p = fract(p * vec2(123.34, 456.21));',
     '  p += dot(p, p + 45.32);',
@@ -99,6 +116,17 @@
     '  vec2 L = normalize(u_light + vec2(1e-5, 0.0));',
     '  vec2 d1 = normalize(vec2(1.0, 0.42));',
     '  vec2 perp = vec2(-d1.y, d1.x);',
+    '  // cards lying on the grass: distance to the nearest card edge and its outward normal',
+    '  float cardR = u_cardShape.x;',
+    '  float dA = cardSdf(p, u_cardA, cardR);',
+    '  float dB = cardSdf(p, u_cardB, cardR);',
+    '  float dCard = min(dA, dB);',
+    '  vec2 cardN = dA < dB ? cardNormal(p, u_cardA, cardR) : cardNormal(p, u_cardB, cardR);',
+    '  float ground = 1.0 - u_pass;',
+    '  // grass is flattened around and under a card; the card also shades the side away from the sun',
+    '  float press = (1.0 - smoothstep(0.0, u_reach.x, dCard)) * ground;',
+    '  float dSh = min(cardSdf(p + L * 0.022, u_cardA, cardR), cardSdf(p + L * 0.022, u_cardB, cardR));',
+    '  float shade = (1.0 - smoothstep(0.0, 0.05, dSh)) * ground;',
     '  // gust patches drift along the wind direction (~16-18s per screen)',
     '  vec2 w = p - d1 * t * 0.055;',
     '  // low-frequency domain warp bends iso-contours into soft irregular patches',
@@ -117,7 +145,8 @@
     '  float ringB = u_ringB.w * exp(-u_ringB.z * 1.1) * exp(-pow((rdistB - u_ringB.z * 0.42) / 0.075, 2.0));',
     '  float interact = push + ringA + ringB;',
     '  field += 0.20 * interact;',
-    '  float wind = smoothstep(0.34, 0.66, field);',
+    '  float windRaw = smoothstep(0.34, 0.66, field);',
+    '  float wind = windRaw * (1.0 - 0.55 * press);',
     '  // soft directional light from the smooth field slope toward the sun:',
     '  // an offset sample of the continuous field, NOT a difference of thresholded masks',
     '  float eps = 0.045;',
@@ -131,7 +160,7 @@
     '  pool = smoothstep(0.22, 0.86, pool);',
     '  // static grass grain, combed as a gust passes; pointer and rings push it outward',
     '  vec2 pushDir = (pdp / max(0.05, pRad) * push) + (rdpA / max(0.05, rdistA) * ringA) + (rdpB / max(0.05, rdistB) * ringB);',
-    '  vec2 leanOff = d1 * (wind * 0.016 + dirBias * 0.012) - pushDir * 0.035;',
+    '  vec2 leanOff = d1 * (wind * 0.016 + dirBias * 0.012) - pushDir * 0.035 + cardN * press * 0.022;',
     '  vec2 q = p - leanOff;',
     '  float along = dot(q, d1);',
     '  float across = dot(q, perp);',
@@ -152,14 +181,16 @@
     '  float tone = 0.42',
     '    + 0.14 * (pool - 0.5) * u_lightPow',
     '    + 0.32 * wind',
-    '    + (0.34 + 0.14 * wind) * (grain - 0.5)',
-    '    + 0.08 * (tuft - 0.5)',
-    '    + dirBias;',
+    '    + (0.34 + 0.14 * wind) * (1.0 - 0.35 * press) * (grain - 0.5)',
+    '    + 0.08 * (tuft - 0.5) * (1.0 - 0.5 * press)',
+    '    + dirBias',
+    '    - 0.10 * press',
+    '    - 0.07 * shade * u_shadow;',
     '  // sparse golden (or moon-white) glints in the interior of lit gusts',
     '  float px = hash21(floor(frag));',
     '  float sparkGate = mix(0.975, 0.955, u_glint);',
     '  float lit = smoothstep(0.52, 0.95, wind + dirBias + 0.28 * interact);',
-    '  float spark = step(sparkGate, px) * step(0.72, lit * (0.45 + 0.55 * grain));',
+    '  float spark = step(sparkGate, px) * step(0.72, lit * (0.45 + 0.55 * grain)) * (1.0 - press);',
     '  tone = clamp(tone, 0.0, 1.0);',
     '  // blue-noise dither quantisation to the 8-colour palette',
     '  float scaled = tone * (u_levels - 1.0);',
@@ -170,6 +201,20 @@
     '  idx = mix(idx, u_levels - 1.0, step(0.5, spark));',
     '  idx = clamp(idx, 0.0, u_levels - 1.0);',
     '  vec3 col = texture2D(u_palette, vec2((idx + 0.5) / u_levels, 0.5)).rgb;',
+    '  if (u_pass > 0.5) {',
+    '    // only blades that lean over a card edge are drawn here; everything else stays clear',
+    '    if (dCard > 0.0) { gl_FragColor = vec4(0.0); return; }',
+    '    float into = max(0.0, -dot(cardN, d1));',
+    '    float reach = u_reach.y * (0.30 + 0.70 * into) * (0.38 + 0.62 * windRaw);',
+    '    vec2 sc2 = (p - leanOff * 2.6) * u_res.y;',
+    '    float bladeA = gnoise(vec2(dot(sc2, perp) * 0.30, dot(sc2, d1) * 0.05) + vec2(1.7, 4.2));',
+    '    float bladeB = gnoise(sc2 * 0.06 + vec2(3.1, 5.7));',
+    '    float blade = bladeA * 0.62 + bladeB * 0.38;',
+    '    float limit = reach * smoothstep(0.42, 0.66, blade);',
+    '    float cover = step(-dCard + (bn - 0.5) * 0.010, limit);',
+    '    gl_FragColor = vec4(col * cover, cover);',
+    '    return;',
+    '  }',
     '  gl_FragColor = vec4(col, 1.0);',
     '}'
   ].join('\n');
@@ -319,9 +364,18 @@
     var uPtr = gl.getUniformLocation(program, 'u_ptr');
     var uRingA = gl.getUniformLocation(program, 'u_ringA');
     var uRingB = gl.getUniformLocation(program, 'u_ringB');
+    var uCardA = gl.getUniformLocation(program, 'u_cardA');
+    var uCardB = gl.getUniformLocation(program, 'u_cardB');
+    var uCardShape = gl.getUniformLocation(program, 'u_cardShape');
+    var uReach = gl.getUniformLocation(program, 'u_reach');
+    var uPass = gl.getUniformLocation(program, 'u_pass');
 
     var lightState = { light: [0, 1], pow: 1, shadow: 1, glint: 1 };
     var interact = { ptr: [0, 0, 0], ringA: [0, 0, 9, 0], ringB: [0, 0, 9, 0] };
+    // Cards start parked far off-screen until mount() measures the real ones.
+    var cards = { a: [9, 9, 0, 0], b: [9, 9, 0, 0], radius: 0.02 };
+    var reach = [0.055, 0.055];
+    var pass = 0;
     var disposed = false;
 
     return {
@@ -352,6 +406,15 @@
       setInteraction: function (next) {
         interact = next;
       },
+      setPass: function (value) {
+        pass = value;
+      },
+      setCards: function (a, b, radius) {
+        cards = { a: a, b: b, radius: radius };
+      },
+      setReach: function (pressed, over) {
+        reach = [pressed, over];
+      },
       draw: function (columns, rows, time) {
         if (disposed) {
           return;
@@ -367,6 +430,11 @@
         gl.uniform3f(uPtr, interact.ptr[0], interact.ptr[1], interact.ptr[2]);
         gl.uniform4f(uRingA, interact.ringA[0], interact.ringA[1], interact.ringA[2], interact.ringA[3]);
         gl.uniform4f(uRingB, interact.ringB[0], interact.ringB[1], interact.ringB[2], interact.ringB[3]);
+        gl.uniform4f(uCardA, cards.a[0], cards.a[1], cards.a[2], cards.a[3]);
+        gl.uniform4f(uCardB, cards.b[0], cards.b[1], cards.b[2], cards.b[3]);
+        gl.uniform2f(uCardShape, cards.radius, 0);
+        gl.uniform2f(uReach, reach[0], reach[1]);
+        gl.uniform1f(uPass, pass);
         gl.enableVertexAttribArray(aPos);
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
         gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
@@ -385,8 +453,17 @@
     canvas.setAttribute('aria-hidden', 'true');
     host.appendChild(canvas);
 
+    // Second pass, painted above the cards: only the blades that lean over a card edge.
+    var front = document.createElement('canvas');
+    front.className = 'meadow-front';
+    front.setAttribute('aria-hidden', 'true');
+    var sceneEl = host.parentElement || host;
+    sceneEl.appendChild(front);
+
     var gl = null;
     var renderer = null;
+    var glFront = null;
+    var rendererFront = null;
     var columns = 0;
     var rows = 0;
     var cell = CELL;
@@ -417,6 +494,7 @@
     var slowFrames = 0;
     var degraded = false;
     var lastFrameAt = 0;
+    var drawCount = 0;
 
     function currentHour() {
       return manualHour === null ? localHour() : manualHour;
@@ -425,6 +503,7 @@
     function markReady(ready) {
       hasFrame = ready;
       canvas.classList.toggle('is-ready', ready);
+      front.classList.toggle('is-ready', ready);
     }
 
     function applyLighting(hour, force) {
@@ -435,6 +514,9 @@
       lastAppliedHour = hour;
       if (renderer) {
         renderer.setLighting(state);
+      }
+      if (rendererFront) {
+        rendererFront.setLighting(state);
       }
       var scene = host.parentElement || host;
       scene.style.setProperty('--meadow-scrim', state.scrim.join(','));
@@ -449,11 +531,50 @@
       return true;
     }
 
+    // Cards are laid out by CSS, so measure them instead of hard-coding geometry.
+    function collectCards() {
+      var nodes = document.querySelectorAll('.holo-card');
+      var rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) {
+        return;
+      }
+      var aspect = rect.width / rect.height;
+      var found = [];
+      var radius = 0.02;
+      for (var i = 0; i < nodes.length && found.length < 2; i += 1) {
+        var r = nodes[i].getBoundingClientRect();
+        if (!r.width || !r.height) {
+          continue;
+        }
+        found.push([
+          (r.left + r.width / 2 - rect.left) / rect.height - 0.5 * aspect,
+          0.5 - (r.top + r.height / 2 - rect.top) / rect.height,
+          (r.width / 2) / rect.height,
+          (r.height / 2) / rect.height
+        ]);
+        var face = nodes[i].querySelector('.holo-card__face');
+        var px = Number.parseFloat(face ? getComputedStyle(face).borderTopLeftRadius : '') || 14;
+        radius = px / rect.height;
+      }
+      var off = [9, 9, 0, 0];
+      var a = found[0] || off;
+      var b = found[1] || off;
+      if (renderer) {
+        renderer.setCards(a, b, radius);
+      }
+      if (rendererFront) {
+        rendererFront.setCards(a, b, radius);
+      }
+    }
+
     function draw() {
       if (!renderer || columns === 0 || rows === 0) {
         return;
       }
       renderer.draw(columns, rows, time);
+      if (rendererFront) {
+        rendererFront.draw(columns, rows, time);
+      }
       if (!hasFrame) {
         markReady(true);
       }
@@ -476,6 +597,11 @@
       canvas.height = rows;
       canvas.style.width = columns * snapped + 'px';
       canvas.style.height = rows * snapped + 'px';
+      front.width = columns;
+      front.height = rows;
+      front.style.width = columns * snapped + 'px';
+      front.style.height = rows * snapped + 'px';
+      collectCards();
       draw();
     }
 
@@ -484,7 +610,17 @@
         renderer.dispose();
         renderer = null;
       }
+      if (rendererFront) {
+        rendererFront.dispose();
+        rendererFront = null;
+      }
       renderer = createRenderer(gl);
+      if (glFront) {
+        rendererFront = createRenderer(glFront);
+        if (rendererFront) {
+          rendererFront.setPass(1);
+        }
+      }
       if (renderer) {
         applyLighting(currentHour(), true);
       }
@@ -529,6 +665,13 @@
         ringA: [rings[0].x, rings[0].y, rings[0].age, rings[0].amp],
         ringB: [rings[1].x, rings[1].y, rings[1].age, rings[1].amp]
       });
+      if (rendererFront) {
+        rendererFront.setInteraction({
+          ptr: [interactSmoothed.x, interactSmoothed.y, interactSmoothed.on],
+          ringA: [rings[0].x, rings[0].y, rings[0].age, rings[0].amp],
+          ringB: [rings[1].x, rings[1].y, rings[1].age, rings[1].amp]
+        });
+      }
     }
 
     function onPointerMove(event) {
@@ -576,6 +719,11 @@
         lastDraw = now;
         var changed = applyLighting(currentHour(), false);
         stepInteraction(delta);
+        // cards mount after the meadow and resize with CSS; re-measure now and then
+        drawCount += 1;
+        if (drawCount % 20 === 0) {
+          collectCards();
+        }
         draw();
         if (!reduced && !degraded) {
           if (lastFrameAt) {
@@ -610,6 +758,7 @@
         stop();
         time = 3.4;
         applyLighting(currentHour(), true);
+        collectCards();
         draw();
         return;
       }
@@ -641,7 +790,31 @@
         renderer.dispose();
         renderer = null;
       }
+      if (rendererFront) {
+        rendererFront.dispose();
+        rendererFront = null;
+      }
       markReady(false);
+    }
+
+    function onFrontContextLost(event) {
+      event.preventDefault();
+      if (rendererFront) {
+        rendererFront.dispose();
+        rendererFront = null;
+      }
+    }
+
+    function onFrontContextRestored() {
+      if (!glFront || disposed) {
+        return;
+      }
+      rendererFront = createRenderer(glFront);
+      if (rendererFront) {
+        rendererFront.setPass(1);
+        applyLighting(currentHour(), true);
+        collectCards();
+      }
     }
 
     function onContextRestored() {
@@ -670,6 +843,23 @@
       gl = canvas.getContext('webgl', opts) || canvas.getContext('experimental-webgl', opts);
     } catch (error) {
       gl = null;
+    }
+
+    var frontOpts = {
+      alpha: true,
+      premultipliedAlpha: true,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      powerPreference: 'low-power'
+    };
+    try {
+      glFront = front.getContext('webgl', frontOpts) || front.getContext('experimental-webgl', frontOpts);
+    } catch (error) {
+      glFront = null;
+    }
+    if (!glFront) {
+      front.remove();
     }
 
     if (!gl) {
@@ -707,6 +897,10 @@
     }
     canvas.addEventListener('webglcontextlost', onContextLost);
     canvas.addEventListener('webglcontextrestored', onContextRestored);
+    if (glFront) {
+      front.addEventListener('webglcontextlost', onFrontContextLost);
+      front.addEventListener('webglcontextrestored', onFrontContextRestored);
+    }
     if (!reduced) {
       window.addEventListener('pointermove', onPointerMove, { passive: true });
       window.addEventListener('pointerdown', onPointerDown, { passive: true });
@@ -732,6 +926,10 @@
       }
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
+      if (glFront) {
+        front.removeEventListener('webglcontextlost', onFrontContextLost);
+        front.removeEventListener('webglcontextrestored', onFrontContextRestored);
+      }
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('pointerleave', onPointerLeave);
@@ -739,11 +937,22 @@
         renderer.dispose();
         renderer = null;
       }
+      if (rendererFront) {
+        rendererFront.dispose();
+        rendererFront = null;
+      }
       var lose = gl.getExtension('WEBGL_lose_context');
       if (lose) {
         lose.loseContext();
       }
+      if (glFront) {
+        var loseFront = glFront.getExtension('WEBGL_lose_context');
+        if (loseFront) {
+          loseFront.loseContext();
+        }
+      }
       canvas.remove();
+      front.remove();
       delete host.dataset.meadowMounted;
     }
 
