@@ -645,9 +645,10 @@ void main() {
     var bctx = base.getContext('2d')
 
     var theme = config.theme === 'light' ? 'light' : 'dark'
-    var ink = theme === 'light' ? '#202220' : '#fafaf8'
-    var muted = theme === 'light' ? 'rgba(32,34,32,0.55)' : 'rgba(250,250,248,0.55)'
-    var line = theme === 'light' ? 'rgba(32,34,32,0.16)' : 'rgba(250,250,248,0.16)'
+    // Warm botanical tones that sit on the meadow instead of cold paper / pure black.
+    var ink = theme === 'light' ? '#25311d' : '#f6f1df'
+    var muted = theme === 'light' ? 'rgba(37,49,29,0.72)' : 'rgba(246,241,223,0.74)'
+    var line = theme === 'light' ? 'rgba(57,74,35,0.24)' : 'rgba(240,225,168,0.22)'
     var accent = config.accent || '#2152e7'
     var rim = config.rim || '#a9d4ff'
 
@@ -716,17 +717,19 @@ void main() {
     var paintBase = function () {
       var g = bctx.createLinearGradient(0, 0, 0, FACE_H)
       if (theme === 'light') {
-        g.addColorStop(0, 'rgba(250,249,246,0.52)')
-        g.addColorStop(1, 'rgba(228,229,224,0.66)')
+        // Warm straw / parchment glass
+        g.addColorStop(0, 'rgba(252,247,228,0.70)')
+        g.addColorStop(1, 'rgba(238,228,190,0.78)')
       } else {
-        g.addColorStop(0, 'rgba(22,25,23,0.50)')
-        g.addColorStop(1, 'rgba(10,12,11,0.66)')
+        // Deep moss / forest glass
+        g.addColorStop(0, 'rgba(22,40,27,0.56)')
+        g.addColorStop(1, 'rgba(11,24,16,0.74)')
       }
       bctx.fillStyle = g
       bctx.fillRect(0, 0, FACE_W, FACE_H)
 
       var glow = bctx.createRadialGradient(FACE_W / 2, 120, 20, FACE_W / 2, 120, 460)
-      glow.addColorStop(0, theme === 'light' ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.07)')
+      glow.addColorStop(0, theme === 'light' ? 'rgba(255,248,220,0.5)' : 'rgba(235,214,130,0.10)')
       glow.addColorStop(1, 'rgba(255,255,255,0)')
       bctx.fillStyle = glow
       bctx.fillRect(0, 0, FACE_W, FACE_H)
@@ -948,7 +951,7 @@ void main() {
           repoLabel: '@ShaneLevs/GoodJob',
           site: '/GoodJob/',
           siteLabel: '产品站',
-          accent: '#2152e7'
+          accent: '#b07d22'
         }
       : {
           theme: 'dark',
@@ -960,7 +963,7 @@ void main() {
           repoLabel: '@ShaneLevs/Capypara',
           site: '/Capypara/',
           siteLabel: '产品站',
-          accent: '#2152e7'
+          accent: '#d8b45a'
         }
     var holo = null
     cfg.onArt = function () { if (holo) holo.invalidate() }
@@ -973,7 +976,7 @@ void main() {
       edgeSparkle: 0,
       frame: 4,
       glare: 0.4,
-      foilColor: '#e2e6ec',
+      foilColor: '#efe2b6',
       radius: 20,
       tiltMax: 14,
       hoverScale: 1.04,
