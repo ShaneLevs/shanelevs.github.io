@@ -73,19 +73,24 @@ index.html
 | 层 | 公式 / 做法 | 初始参数 |
 |---|---|---|
 | 主风向 | `d1 = normalize(vec2(1.0, 0.42))`；`w = p - d1*t*0.055`（风块整体平移，约 16~18 秒过一屏） | 可调方向/速度 |
-| 风块场（两层 + 扭曲） | `warp = (noise(w*1.6+offA), noise(w*1.6+offB)) - 0.5`；`ww = w + warp*0.42`；两层各自旋转 37°/53° 采样：`nA = noise(rotA(ww)*5.2+offA)`，`nB = noise(rotB(ww)*9.6+offB + (t*0.022,-t*0.016))`；`field = 0.62*nA + 0.38*nB`；`wind = smoothstep(0.40, 0.62, field)` | 不规则闭合块；低频扭曲把等值线弯成弯曲斑块；两层旋转后格点不对齐风轴，不会出现直线条纹 |
-| 定向受光 | `wwL = ww + L*0.05`，用同两噪声得 `fieldL / windL`；`dirBias = clamp(wind - windL, -1, 1) * u_shadow` | 沿太阳方位多采一次场；受光侧边缘亮、背光侧边缘暗，光向变则亮暗侧翻转 |
-| 明暗池 | 单次噪声 `smoothstep(0.28, 0.86, noise((p - d1*t*0.012)*1.9 + off))`，权重 × `u_lightPow` | 云影/受光池；夜间减弱 |
-| 草丝 | 旋转到顺风/垂风坐标，`grain = 0.68*noise(v*205, u*23) + 0.32*noise(v*420, u*55)` | 约 1~3 格宽、10~20 格长 |
-| 倒伏/梳动 | `q = p - d1*(wind*0.016 + dirBias*0.007)` 再采样草丝；`grainA` 横向再加 `(nA-0.5)*7` 扰动 | 风块经过时草纹被梳动、拉伸 |
+| 风块场（两层 + 扭曲） | `warp = (noise(w*1.6+offA), noise(w*1.6+offB)) - 0.5`；`ww = w + warp*0.42`；`gustField` 内两层各自旋转 37°/53° 采样：`nA = noise(rotA(ww)*5.2+offA)`，`nB = noise(rotB(ww)*9.6+offB + (t*0.022,-t*0.016))`；`field = 0.62*nA + 0.38*nB`；`wind = smoothstep(0.24, 0.76, field)` | 宽过渡的柔和风块，边界不硬；扭曲把等值线弯成不规则斑块；两层旋转避免直线条纹 |
+| 定向受光（柔和） | `fL = gustField(ww + L*0.045, t)`（对**连续场**偏移采样，不是阈值化 mask 相减）；`slopeTowardLight = (fL - field)/0.045`；`dirBias = clamp(slope*0.12, -0.22, 0.22) * u_shadow * (0.40+0.60*wind)` | 受光侧平滑变亮、背光侧平滑变暗；不产生轮廓亮线；光向变则亮暗侧翻转 |
+| 明暗池 | 单次噪声 `smoothstep(0.22, 0.86, noise((p - d1*t*0.012)*1.5 + off))`，权重 × `u_lightPow` | 云影/受光池；夜间减弱 |
+| 草丝 | 顺风短丝 + 各向同性细颗粒：`grain = 0.42*noise(across*205, along*34 - t*0.22) + 0.34*noise(across*340, along*340) + 0.24*noise(across*95, along*95)` | 短丝+细颗粒，读成草地而不是斜纹线条 |
+| 倒伏/梳动 | `q = p - d1*(wind*0.016 + dirBias*0.012)` 再采样草丝；`grainA` 横向再加 `(field-0.5)*7` 扰动 | 风块经过时草纹被梳动 |
 | 草丛团块 | `tuft = noise(p*13 + off)` 调明暗 | 低频斑块 |
-| 穗尖碎光 | `sparkGate = mix(0.975, 0.955, u_glint)`；`litWind = clamp(wind + 0.45*dirBias, 0, 1)`；`step(sparkGate, hash(floor(frag))) * step(0.72, litWind*(0.45+0.55*grain))` → 直接取最亮色（白天金色、夜间月白） | 约 0.5~2% 像素，只落在受光风块边缘 |
-| 亮度合成 | `tone = 0.40 + 0.20*(pool-0.5)*u_lightPow + 0.36*wind - 0.22*(1-wind) + 0.30*(grain-0.5) + 0.09*(tuft-0.5) + 0.42*dirBias` | 再 clamp 0..1 |
+| 穗尖碎光 | `sparkGate = mix(0.975, 0.955, u_glint)`；`lit = smoothstep(0.50, 0.95, wind + dirBias)`；`step(sparkGate, hash(floor(frag))) * step(0.72, lit*(0.45+0.55*grain))` → 直接取最亮色（白天金色、夜间月白） | 约 0.5~2% 像素，只落在受光风块内部 |
+| 亮度合成 | `tone = 0.42 + 0.14*(pool-0.5)*u_lightPow + 0.30*wind + 0.26*(grain-0.5) + 0.07*(tuft-0.5) + dirBias` | 再 clamp 0..1；对比柔和、没有硬边界 |
 | 抖动量化 | `scaled = tone*(N-1)`；`idx = floor + step(blueNoise(floor(pixel)/64), frac)` | 与 aurora 同款蓝噪声抖动 |
 
 > 实现上全部是无循环的解析式 + 8 次 value noise，没有数组、没有动态循环、没有 sin；即使把噪声换成预烘焙 256² 纹理（可选优化）也只需 1 次采样，成本更低。
 >
-> **为什么不是条纹**：最早用 `sin(dot(p,d1)*k - t)` 做行进波，等相位线是平行直线；改成二维 value noise 风块场后仍偶尔出现直线段——因为两层噪声的轴与风向对齐、且没有扭曲，value noise 等值线在格子边缘会形成长直边。现在在风块场之前加一层低频 domain warp（`warp * 0.42`）弯曲等值线，并把两层噪声各自旋转 37°/53°，消除与风向对齐的直线棱边；平滑阈值收紧到 `0.40~0.62` 让块更清晰。
+> **为什么没有线条（v5.2）**：
+> 1. 最早 `sin(dot(p,d1)*k - t)` 的等相位线是平行直线 → 换成二维 value noise 风块场；
+> 2. 与风向对齐的噪声格点会在格子边缘形成长直棱边 → 加低频 domain warp（`warp*0.42`）并把两层噪声旋转 37°/53°；
+> 3. 阈值化后的风块做 `wind - windL` 差值等于对边界做边缘检测，会勾出细亮轮廓线 → 改为对**连续场** `gustField` 沿太阳方位偏移采样取梯度（`slopeTowardLight`），受光/背光变成平滑的明暗变化；
+> 4. 草丝只沿单一风向拉长会读成斜纹 → 改成顺风短丝 + 各向同性细颗粒混合；
+> 5. 风块阈值放宽到 `0.24~0.76`、对比降低，避免出现边界分明的硬色块。
 
 ### 4.3 时间光影系统（本机时间 → 连续光影）
 
@@ -148,12 +153,13 @@ index.html
 
 ## 6. 样张与验收
 
-- 预览截图（ego 浏览器实拍，桌面 1458×726，另有手机 390×844）：
-  - `docs/meadow-preview-noon.png`（13:00 正午，t=3.4s，最接近参考图）
-  - `docs/meadow-preview-noon-b.png`（13:00 正午，t=5.2s；对比上一张看风块平移与变形，不是条纹）
-  - `docs/meadow-preview-golden.png`（18:00 黄昏暖金）
-  - `docs/meadow-preview-night.png`（23:00 夜晚月光蓝）
-  - `docs/meadow-preview-mobile.png`（手机 390×844，正午 13:00）
+- 预览截图（v5.2 柔和版，ego 浏览器实拍，桌面 1458×726，另有手机 390×844）：
+  - `docs/meadow-preview-noon.png`（14:51 午后，v5.2 柔和版）
+  - `docs/meadow-preview-noon-b.png`（14:51 午后约 3 秒后，另一帧风块形态）
+  - `docs/meadow-preview-golden.png`（18:00 黄昏暖金，v5.2）
+  - `docs/meadow-preview-night.png`（23:00 夜晚月光蓝，v5.2）
+  - `docs/meadow-preview-mobile.png`（手机 390×844，14:51 午后，v5.2）
+  - `docs/meadow-preview-mobile-golden.png`（手机 390×844，18:00 黄昏，v5.2）
   - （v5.1 修复直线条纹后重新截取上述五张图）
 - `docs/meadow-sample.html`：俯视角像素穗波 · 时间光影样张，可切换：
   - 时间：跟随本机时间 / 演示一天 / 滑块预览任意时刻
@@ -162,6 +168,7 @@ index.html
 - 已做的验证：
   - 风块版在 13:00（t=3.4s 与 t=5.2s 两帧）、18:00、23:00 截屏看过：明暗是随机不规则块状、两帧间整体平移变形，受光边位置随太阳方位变化，不再是一条条平行条纹；
   - v5.1 在手机 390×844 视口连续抓 4 帧确认直线段消失；且慢帧时 3px 降级分支实际触发验证（state cell 3 / degraded true）；
+  - v5.2 在手机 390×844 与桌面 1458×726 多帧确认：风块轮廓亮线消失、边界柔和、无斜向条纹；14:51 / 18:00 / 23:00 均看过；
   - 手机 390×844 正午 13:00（最亮时刻）截屏看过：HUD（含时间滑块）不压 wordmark，白字可读；18:00 / 23:00 此前看过；
   - 「跟随本机时间」实测显示 `本机 14:23 · 午后`，与系统时间一致；「演示一天」时间正常推进，演示中 30~32fps（已修正 applyLighting 与 tick 的双重 draw，演示模式每帧只画 1 次）；桌面 Chromium 样张 32fps（30fps 上限附近的窗口取整）、提交耗时 0.10ms（JS 端计时，非 GPU 耗时）；
   - 此前验证过 3px 格模式（486×242 ≈ 11.8 万像素/帧）、过渡时刻 05:30 / 17:00 / 19:00 关键帧衔接自然（条纹版时期，配色关键帧未变）。
