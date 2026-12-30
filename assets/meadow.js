@@ -28,21 +28,37 @@
 
   // 24h keyframes: 8 colours dark -> bright, ambient power, shadow, glint, scrim RGB.
   var TIME_KEYS = [
-    { h: 0.0,  colors: ['#060f1c', '#081826', '#0b2230', '#0e3034', '#134036', '#1e543a', '#3a7045', '#a9c7ba'], pow: 0.42, shadow: 0.55, glint: 0.85, scrim: [4, 10, 22] },
-    { h: 5.0,  colors: ['#091522', '#0c202b', '#122b32', '#183a36', '#224c38', '#33623c', '#5d7d4c', '#c8c79a'], pow: 0.50, shadow: 0.70, glint: 0.90, scrim: [6, 14, 24] },
-    { h: 6.5,  colors: ['#101a24', '#16242c', '#22322f', '#30422f', '#465430', '#6a6a38', '#a78c4a', '#f2d38f'], pow: 0.72, shadow: 0.95, glint: 1.00, scrim: [18, 14, 20] },
-    { h: 9.0,  colors: ['#13251a', '#1a361e', '#244c20', '#306324', '#42802a', '#5f9c32', '#98c14a', '#f0e88e'], pow: 0.95, shadow: 1.00, glint: 1.00, scrim: [8, 22, 16] },
-    { h: 13.0, colors: ['#102417', '#183a1c', '#235220', '#306b25', '#44842a', '#5f9d30', '#93be40', '#e2e884'], pow: 1.00, shadow: 1.00, glint: 1.00, scrim: [8, 24, 14] },
-    { h: 16.0, colors: ['#162414', '#203417', '#2c451a', '#3d561d', '#566a22', '#7a8530', '#b2a445', '#f4df86'], pow: 0.95, shadow: 1.00, glint: 1.00, scrim: [16, 22, 14] },
-    { h: 18.0, colors: ['#22180f', '#352416', '#4d3418', '#6b4a1c', '#8d6524', '#b38432', '#d6ab4c', '#fae49a'], pow: 0.84, shadow: 1.00, glint: 1.00, scrim: [26, 16, 16] },
-    { h: 19.75, colors: ['#0a1a2c', '#0e2733', '#123836', '#194e36', '#256a36', '#438b3f', '#8fb34d', '#eadb8b'], pow: 0.58, shadow: 0.80, glint: 0.95, scrim: [5, 14, 38] },
-    { h: 21.0, colors: ['#081424', '#0a1e2c', '#0e2a33', '#123836', '#1a4838', '#2a5f3e', '#447a4d', '#b9cfbc'], pow: 0.46, shadow: 0.60, glint: 0.90, scrim: [4, 10, 26] }
+    { h: 0.0,  colors: ['#060f1c', '#081826', '#0b2230', '#0e3034', '#134036', '#1e543a', '#3a7045', '#a9c7ba'], pow: 0.42, shadow: 0.55, glint: 0.85, scrim: [4, 10, 22], cloud: ['#8f9dbc', '#5d6b86', '#3a4661', '#28324a'] },
+    { h: 5.0,  colors: ['#091522', '#0c202b', '#122b32', '#183a36', '#224c38', '#33623c', '#5d7d4c', '#c8c79a'], pow: 0.50, shadow: 0.70, glint: 0.90, scrim: [6, 14, 24], cloud: ['#c9b2ab', '#8d7b82', '#585269', '#403c50'] },
+    { h: 6.5,  colors: ['#101a24', '#16242c', '#22322f', '#30422f', '#465430', '#6a6a38', '#a78c4a', '#f2d38f'], pow: 0.72, shadow: 0.95, glint: 1.00, scrim: [18, 14, 20], cloud: ['#ffe2ad', '#f0b483', '#c08a7c', '#946e6c'] },
+    { h: 9.0,  colors: ['#13251a', '#1a361e', '#244c20', '#306324', '#42802a', '#5f9c32', '#98c14a', '#f0e88e'], pow: 0.95, shadow: 1.00, glint: 1.00, scrim: [8, 22, 16], cloud: ['#fff9ea', '#eee9d4', '#bcc2ac', '#939d92'] },
+    { h: 13.0, colors: ['#102417', '#183a1c', '#235220', '#306b25', '#44842a', '#5f9d30', '#93be40', '#e2e884'], pow: 1.00, shadow: 1.00, glint: 1.00, scrim: [8, 24, 14], cloud: ['#fffdf5', '#ecefe4', '#b8c4b6', '#929e97'] },
+    { h: 16.0, colors: ['#162414', '#203417', '#2c451a', '#3d561d', '#566a22', '#7a8530', '#b2a445', '#f4df86'], pow: 0.95, shadow: 1.00, glint: 1.00, scrim: [16, 22, 14], cloud: ['#fff6df', '#ecdfbd', '#bbb098', '#958c7a'] },
+    { h: 18.0, colors: ['#22180f', '#352416', '#4d3418', '#6b4a1c', '#8d6524', '#b38432', '#d6ab4c', '#fae49a'], pow: 0.84, shadow: 1.00, glint: 1.00, scrim: [26, 16, 16], cloud: ['#ffd896', '#f0a973', '#c38474', '#956460'] },
+    { h: 19.75, colors: ['#0a1a2c', '#0e2733', '#123836', '#194e36', '#256a36', '#438b3f', '#8fb34d', '#eadb8b'], pow: 0.58, shadow: 0.80, glint: 0.95, scrim: [5, 14, 38], cloud: ['#dbb9aa', '#a891a3', '#787a95', '#575a7a'] },
+    { h: 21.0, colors: ['#081424', '#0a1e2c', '#0e2a33', '#123836', '#1a4838', '#2a5f3e', '#447a4d', '#b9cfbc'], pow: 0.46, shadow: 0.60, glint: 0.90, scrim: [4, 10, 26], cloud: ['#8f9dba', '#5d6b86', '#3a4661', '#28324a'] }
   ];
 
   var FPS = 30;
   var CELL = 2;
   var CELL_DEGRADED = 3;
   var LIGHT_REFRESH_HOURS = 0.02;
+
+  // Pixel clouds: one 128x64 cell grid per cloud slot, baked on spawn.
+  //   R = density (0..CLOUD_DENSITY_MAX), G/B = packed height-field slope.
+  // Kinds: 0 thin wispy, 1 medium puff, 2 thick cumulus.
+  var CLOUD_TEX_W = 128;
+  var CLOUD_TEX_H = 64;
+  var CLOUD_MAX = 4;
+  var CLOUD_SLOPE = 3.0;
+  var CLOUD_DENSITY_MAX = 1.7;
+  // lobes / w,h are ranges in rows; peak scales the normalized core thickness
+  // (thin never gets a big dense ridge, thick does); noise cuts fbm holes.
+  var CLOUD_KINDS = [
+    { lobes: [2.6, 4.4], cont: 0.80, w: [0.17, 0.29], maxH: 0.062, flat: 0.52, peak: 1.00, noise: 0.66, nfreq: 0.165, speed: [0.040, 0.058], weight: 0.40 },
+    { lobes: [4.0, 6.0], cont: 0.65, w: [0.16, 0.25], maxH: 0.100, flat: 0.95, peak: 1.30, noise: 0.56, nfreq: 0.150, speed: [0.031, 0.045], weight: 0.34 },
+    { lobes: [5.0, 7.2], cont: 0.65, w: [0.18, 0.28], maxH: 0.130, flat: 1.00, peak: 1.55, noise: 0.46, nfreq: 0.140, speed: [0.025, 0.036], weight: 0.26 }
+  ];
 
   var VERT = [
     'attribute vec2 a_pos;',
@@ -65,7 +81,21 @@
     'uniform vec4 u_cardB;',
     'uniform vec2 u_cardShape;', // x: corner radius in p-space
     'uniform vec2 u_reach;',     // x: pressed band width, y: how far blades lean over a card edge
-    'uniform float u_pass;',     // 0 = ground under the cards, 1 = blades drawn over the card edges
+    'uniform float u_pass;',     // 0 = ground under the cards, 1 = top pass over cards and chrome
+    'uniform sampler2D u_cloudTexA;',    // cloud grids A-D: r density, gb packed slope
+    'uniform sampler2D u_cloudTexB;',
+    'uniform sampler2D u_cloudTexC;',
+    'uniform sampler2D u_cloudTexD;',
+    'uniform vec4 u_cloudA;',            // origin.xy (cells from bottom-left), size.zw; z = 0 off
+    'uniform vec4 u_cloudB;',
+    'uniform vec4 u_cloudC;',
+    'uniform vec4 u_cloudD;',
+    'uniform float u_sunAlt;',           // sun/moon elevation 0 horizon .. 1 overhead
+    'uniform float u_shadowLen;',        // cloud shadow throw in p-space
+    'uniform vec3 u_cloudLit;',
+    'uniform vec3 u_cloudMid;',
+    'uniform vec3 u_cloudShade;',
+    'uniform vec3 u_cloudDeep;',
     'uniform sampler2D u_noise;',
     'uniform sampler2D u_palette;',
     'float cardSdf(vec2 p, vec4 c, float r) {',
@@ -109,8 +139,13 @@
     '  float nB = gnoise(rB * 9.6 + vec2(-4.2, 1.7) + vec2(t * 0.022, -t * 0.016));',
     '  return nA * 0.62 + nB * 0.38;',
     '}',
+    'vec3 sampleCloud(sampler2D tex, vec4 rect, vec2 lc) {',
+    '  if (rect.z <= 0.5 || lc.x < 0.0 || lc.y < 0.0 || lc.x >= rect.z || lc.y >= rect.w) return vec3(0.0);',
+    '  return texture2D(tex, (lc + 0.5) / vec2(128.0, 64.0)).rgb;',
+    '}',
     'void main() {',
     '  vec2 frag = gl_FragCoord.xy;',
+    '  vec2 cell = floor(frag);',
     '  vec2 p = (frag - 0.5 * u_res) / u_res.y;',
     '  float t = u_time;',
     '  vec2 L = normalize(u_light + vec2(1e-5, 0.0));',
@@ -202,17 +237,66 @@
     '  idx = clamp(idx, 0.0, u_levels - 1.0);',
     '  vec3 col = texture2D(u_palette, vec2((idx + 0.5) / u_levels, 0.5)).rgb;',
     '  if (u_pass > 0.5) {',
-    '    // only blades that lean over a card edge are drawn here; everything else stays clear',
-    '    if (dCard > 0.0) { gl_FragColor = vec4(0.0); return; }',
-    '    float into = max(0.0, -dot(cardN, d1));',
-    '    float reach = u_reach.y * (0.30 + 0.70 * into) * (0.38 + 0.62 * windRaw);',
-    '    vec2 sc2 = (p - leanOff * 2.6) * u_res.y;',
-    '    float bladeA = gnoise(vec2(dot(sc2, perp) * 0.30, dot(sc2, d1) * 0.05) + vec2(1.7, 4.2));',
-    '    float bladeB = gnoise(sc2 * 0.06 + vec2(3.1, 5.7));',
-    '    float blade = bladeA * 0.62 + bladeB * 0.38;',
-    '    float limit = reach * smoothstep(0.42, 0.66, blade);',
-    '    float cover = step(-dCard + (bn - 0.5) * 0.010, limit);',
-    '    gl_FragColor = vec4(col * cover, cover);',
+    '    // top pass sits above the cards and the page chrome: blades leaning over',
+    '    // card edges, blocky cloud shadows, then the pixel clouds themselves.',
+    '    float cover = 0.0;',
+    '    if (dCard <= 0.0) {',
+    '      float into = max(0.0, -dot(cardN, d1));',
+    '      float reach = u_reach.y * (0.30 + 0.70 * into) * (0.38 + 0.62 * windRaw);',
+    '      vec2 sc2 = (p - leanOff * 2.6) * u_res.y;',
+    '      float bladeA = gnoise(vec2(dot(sc2, perp) * 0.30, dot(sc2, d1) * 0.05) + vec2(1.7, 4.2));',
+    '      float bladeB = gnoise(sc2 * 0.06 + vec2(3.1, 5.7));',
+    '      float blade = bladeA * 0.62 + bladeB * 0.38;',
+    '      float limit = reach * smoothstep(0.42, 0.66, blade);',
+    '      cover = step(-dCard + (bn - 0.5) * 0.010, limit);',
+    '    }',
+    '    vec3 outRgb = col * cover;',
+    '    float outA = cover;',
+    '    // cloud shadows: a cloud shades this cell when it covers the sunward sample',
+    '    vec2 sOff = L * (u_shadowLen * u_res.y);',
+    '    vec3 shA = sampleCloud(u_cloudTexA, u_cloudA, cell + sOff - u_cloudA.xy);',
+    '    vec3 shB = sampleCloud(u_cloudTexB, u_cloudB, cell + sOff - u_cloudB.xy);',
+    '    vec3 shC = sampleCloud(u_cloudTexC, u_cloudC, cell + sOff - u_cloudC.xy);',
+    '    vec3 shD = sampleCloud(u_cloudTexD, u_cloudD, cell + sOff - u_cloudD.xy);',
+    '    float shDens = max(max(shA.r, shB.r), max(shC.r, shD.r)) * 1.7;',
+    '    float shK = shDens < 0.12 ? 0.0 : shDens < 0.26 ? 0.35 : shDens < 0.48 ? 0.62 : shDens < 0.78 ? 0.82 : 1.0;',
+    '    float sa = 0.24 * shK * u_shadow;',
+    '    if (sa > 0.0) {',
+    '      vec3 shadowCol = vec3(0.025, 0.055, 0.11);',
+    '      outRgb = shadowCol * sa + outRgb * (1.0 - sa);',
+    '      outA = sa + outA * (1.0 - sa);',
+    '    }',
+    '    // pixel clouds: density in r, packed slope in gb, lit by the same sun',
+    '    vec3 cA = sampleCloud(u_cloudTexA, u_cloudA, cell - u_cloudA.xy);',
+    '    vec3 cB = sampleCloud(u_cloudTexB, u_cloudB, cell - u_cloudB.xy);',
+    '    vec3 cC = sampleCloud(u_cloudTexC, u_cloudC, cell - u_cloudC.xy);',
+    '    vec3 cD = sampleCloud(u_cloudTexD, u_cloudD, cell - u_cloudD.xy);',
+    '    vec3 cinfo = cA;',
+    '    if (cB.r > cinfo.r) cinfo = cB;',
+    '    if (cC.r > cinfo.r) cinfo = cC;',
+    '    if (cD.r > cinfo.r) cinfo = cD;',
+    '    float cDens = cinfo.r * 1.7;',
+    '    if (cDens >= 0.06 && cDens < 0.48) {',
+    '      float ph = hash21(cell) * 6.2831853;',
+    '      float amp = cDens < 0.44 ? 0.05 : 0.012;',
+    '      cDens = max(0.0, cDens + sin(u_time * 1.4 - (cell.x + cell.y * 0.45) * 0.22 + ph) * amp);',
+    '    }',
+    '    float cLevel = cDens < 0.12 ? 0.0 : cDens < 0.26 ? 1.0 : cDens < 0.48 ? 2.0 : cDens < 0.78 ? 3.0 : cDens < 1.12 ? 4.0 : 5.0;',
+    '    if (cLevel > 0.5) {',
+    '      float cAlpha = cLevel < 1.5 ? 0.36 : cLevel < 2.5 ? 0.66 : cLevel < 3.5 ? 0.90 : cLevel < 4.5 ? 0.98 : 1.0;',
+    '      vec2 sn = (cinfo.gb - 0.5) * 2.0;',
+    '      vec3 cn = normalize(vec3(sn, 1.0));',
+    '      vec3 cl = normalize(vec3(L.x, L.y, 0.75 + 0.45 * u_sunAlt));',
+    '      float ndotl = max(0.0, dot(cn, cl));',
+    '      float thick = min(1.0, cDens / 1.15);',
+    '      float litv = ndotl * 0.62 + thick * 0.48;',
+    '      if (cLevel < 1.5) litv = max(litv, 0.58);',
+    '      vec3 ccol = litv >= 0.78 ? u_cloudLit : (litv >= 0.58 ? u_cloudMid : (litv >= 0.38 ? u_cloudShade : u_cloudDeep));',
+    '      outRgb = ccol * cAlpha + outRgb * (1.0 - cAlpha);',
+    '      outA = cAlpha + outA * (1.0 - cAlpha);',
+    '    }',
+    '    if (outA <= 0.001) { gl_FragColor = vec4(0.0); return; }',
+    '    gl_FragColor = vec4(outRgb, outA);',
     '    return;',
     '  }',
     '  gl_FragColor = vec4(col, 1.0);',
@@ -269,8 +353,17 @@
       Math.round(mix(a.scrim[1], b.scrim[1], t)),
       Math.round(mix(a.scrim[2], b.scrim[2], t))
     ];
+    var cloud = [];
+    for (var k = 0; k < 4; k += 1) {
+      var ka = parseHex(a.cloud[k]);
+      var kb = parseHex(b.cloud[k]);
+      cloud.push([mix(ka[0], kb[0], t), mix(ka[1], kb[1], t), mix(ka[2], kb[2], t)]);
+    }
     // Sun / moon azimuth: 06:00 east (+x), 12:00 south (+y), 18:00 west (-x), 00:00 north (-y).
     var ang = (hour - 6) / 24 * Math.PI * 2;
+    // Elevation: 0 on the horizon (06:00 / 18:00), 1 overhead (12:00 / 00:00).
+    // Low sun / moon throws cloud shadows far across the meadow.
+    var sunAlt = Math.abs(Math.sin(ang));
     return {
       colors: colors,
       hex: [toHex(colors[0]), toHex(colors[3]), toHex(colors[6]), toHex(colors[1])],
@@ -278,13 +371,316 @@
       light: [Math.cos(ang), Math.sin(ang) * 0.9],
       pow: mix(a.pow, b.pow, t),
       shadow: mix(a.shadow, b.shadow, t),
-      glint: mix(a.glint, b.glint, t)
+      glint: mix(a.glint, b.glint, t),
+      sunAlt: sunAlt,
+      shadowLen: 0.04 / Math.max(sunAlt, 0.24),
+      cloud: cloud
     };
   }
 
   function localHour() {
     var d = new Date();
     return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+  }
+
+  // ---------- pixel cloud generator ----------
+  // Ported from the top-down cloud study: a connected skeleton of random-walk
+  // lobes (with bridge puffs, sub-puffs and loose outer wisps) is domain-warped
+  // and summed as 360-degree metaballs. Soft saturation + fbm multiplicative
+  // noise carve thin vapor holes and thick cores. The density grid is smoothed
+  // (3x3 gaussian) into a height field whose slope drives sun-facing shading.
+  // Grid packing: R = density / CLOUD_DENSITY_MAX, G/B = packed slope.
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function smoothstep01(edge0, edge1, x) {
+    var t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+
+  function cloudRng(seed) {
+    var s = seed >>> 0;
+    return function () {
+      s = (s + 0x6d2b79f5) >>> 0;
+      var t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function cloudHash2D(ix, iy, seed) {
+    var n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 1442695041);
+    n = (n ^ (n >>> 13)) | 0;
+    n = Math.imul(n, 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+  }
+
+  function cloudValueNoise(x, y, seed) {
+    var ix = Math.floor(x);
+    var iy = Math.floor(y);
+    var fx = smoothstep01(0, 1, x - ix);
+    var fy = smoothstep01(0, 1, y - iy);
+    var v00 = cloudHash2D(ix, iy, seed);
+    var v10 = cloudHash2D(ix + 1, iy, seed);
+    var v01 = cloudHash2D(ix, iy + 1, seed);
+    var v11 = cloudHash2D(ix + 1, iy + 1, seed);
+    var nx0 = v00 + (v10 - v00) * fx;
+    var nx1 = v01 + (v11 - v01) * fx;
+    return nx0 + (nx1 - nx0) * fy;
+  }
+
+  function cloudFbm(x, y, seed) {
+    seed = seed | 0;
+    var n1 = cloudValueNoise(x, y, seed);
+    var n2 = cloudValueNoise(x * 2.04 + 11.7, y * 2.04 + 5.3, seed + 17);
+    var n3 = cloudValueNoise(x * 4.07 + 3.9, y * 4.07 + 19.1, seed + 43);
+    return (n1 * 0.56 + n2 * 0.30 + n3 * 0.14) * 2 - 1;
+  }
+
+  function generateCloud(kindIndex, rows, columns, seed) {
+    var kind = CLOUD_KINDS[kindIndex];
+    var rng = cloudRng(seed);
+    var rand = function (min, max) {
+      return min + rng() * (max - min);
+    };
+    var gw = CLOUD_TEX_W;
+    var gh = CLOUD_TEX_H;
+    var base = Math.min(rows, columns * 1.2);
+    var i, j;
+
+    // A) connected skeleton: random-walk lobes + bridge puffs between them
+    var lobeCount = Math.max(2, Math.floor(mix(kind.lobes[0], kind.lobes[1], rng())));
+    var windAxis = rand(-0.45, 0.45);
+    var lobes = [{ x: 0, y: 0, r: rand(9.5, 13.5) }];
+    var puffs = [];
+    for (i = 1; i < lobeCount; i += 1) {
+      var parent = lobes[rng() < (kind.cont || 0.65) ? i - 1 : Math.floor(rng() * lobes.length)];
+      var angle = windAxis + (rng() < 0.5 ? 0 : Math.PI) + rand(-1.35, 1.35);
+      var r = rand(7.5, 13.0);
+      var dist = (parent.r + r) * rand(0.62, 0.94);
+      var lobe = {
+        x: parent.x + Math.cos(angle) * dist,
+        y: parent.y + Math.sin(angle) * dist,
+        r: r
+      };
+      lobes.push(lobe);
+      var bridges = dist > (parent.r + r) * 0.72 ? 2 : 1;
+      for (j = 1; j <= bridges; j += 1) {
+        var t = j / (bridges + 1);
+        var br = Math.min(parent.r, r) * rand(0.55, 0.76);
+        puffs.push({
+          x: parent.x + (lobe.x - parent.x) * t + rand(-1.8, 1.8),
+          y: parent.y + (lobe.y - parent.y) * t + rand(-1.8, 1.8),
+          rx: br * rand(0.88, 1.18),
+          ry: br * rand(0.82, 1.16),
+          w: rand(0.42, 0.64)
+        });
+      }
+    }
+
+    // B) 2-3 offset sub-puffs inside every lobe: no clean circular paste-ups
+    for (i = 0; i < lobes.length; i += 1) {
+      var lb = lobes[i];
+      var subCount = Math.floor(rand(2, 3.6));
+      for (j = 0; j < subCount; j += 1) {
+        var oa = rand(0, Math.PI * 2);
+        var od = j === 0 ? rand(0, 1.5) : lb.r * rand(0.26, 0.56);
+        puffs.push({
+          x: lb.x + Math.cos(oa) * od,
+          y: lb.y + Math.sin(oa) * od,
+          rx: lb.r * rand(0.68, 1.08),
+          ry: lb.r * rand(0.66, 1.06),
+          w: j === 0 ? rand(0.88, 1.08) : rand(0.58, 0.85)
+        });
+      }
+    }
+
+    // C) 1-2 loose outer wisps
+    var wispCount = Math.floor(rand(0.3, 1.8));
+    for (i = 0; i < wispCount; i += 1) {
+      var anchor = lobes[Math.floor(rng() * lobes.length)];
+      var wa = rand(0, Math.PI * 2);
+      var wd = anchor.r * rand(0.96, 1.24);
+      var wr = rand(4.2, 6.5);
+      puffs.push({
+        x: anchor.x + Math.cos(wa) * wd,
+        y: anchor.y + Math.sin(wa) * wd,
+        rx: wr * rand(0.9, 1.35),
+        ry: wr * rand(0.75, 1.12),
+        w: rand(0.36, 0.52)
+      });
+    }
+
+    // D) fit the puff bbox into this cloud's target box (cells), leaving room
+    //    inside the 128x64 atlas for the domain warp to push edges around
+    var minX = Infinity;
+    var maxX = -Infinity;
+    var minY = Infinity;
+    var maxY = -Infinity;
+    for (i = 0; i < puffs.length; i += 1) {
+      var pf = puffs[i];
+      if (pf.x - pf.rx < minX) minX = pf.x - pf.rx;
+      if (pf.x + pf.rx > maxX) maxX = pf.x + pf.rx;
+      if (pf.y - pf.ry < minY) minY = pf.y - pf.ry;
+      if (pf.y + pf.ry > maxY) maxY = pf.y + pf.ry;
+    }
+    var rawW = Math.max(1, maxX - minX);
+    var rawH = Math.max(1, maxY - minY);
+    // Nearly uniform scale (skeleton aspect is kept); only thin clouds get a
+    // limited vertical squash, and tall boxes are capped at maxH.
+    var targetW = clamp(base * mix(kind.w[0], kind.w[1], rng()), 14, 106);
+    var maxH = clamp(base * kind.maxH, 8, 46);
+    var fit = targetW / rawW;
+    var sx = fit;
+    var sy = Math.min(fit * kind.flat, maxH / rawH);
+    var spanW = rawW * sx;
+    var spanH = rawH * sy;
+    var pad = 9;
+    var evalW = Math.min(gw, Math.ceil(spanW) + pad * 2);
+    var evalH = Math.min(gh, Math.ceil(spanH) + pad * 2);
+    var offX = (evalW - spanW) * 0.5;
+    var offY = (evalH - spanH) * 0.5;
+    for (i = 0; i < puffs.length; i += 1) {
+      var q = puffs[i];
+      q.x = offX + (q.x - minX) * sx;
+      q.y = offY + (q.y - minY) * sy;
+      q.rx *= sx;
+      q.ry *= sy;
+    }
+
+    // E) domain warp + 360-degree metaballs, soft saturation
+    var warpAmp = clamp(Math.min(spanW, spanH) * 0.11, 1.2, 4.2);
+    var warpFreq = 0.06;
+    var nfreq = kind.nfreq;
+    var total = evalW * evalH;
+    var field = new Float32Array(total);
+    var maxSat = 0;
+    var x, y, k;
+    for (y = 0; y < evalH; y += 1) {
+      for (x = 0; x < evalW; x += 1) {
+        var px = x + 0.5;
+        var py = y + 0.5;
+        var wx = px + cloudFbm(px * warpFreq, py * warpFreq, seed + 101) * warpAmp;
+        var wy = py + cloudFbm(px * warpFreq + 17.3, py * warpFreq + 9.1, seed + 211) * warpAmp;
+        var raw = 0;
+        for (k = 0; k < puffs.length; k += 1) {
+          var pp = puffs[k];
+          var ux = (wx - pp.x) / pp.rx;
+          var uy = (wy - pp.y) / pp.ry;
+          var d2 = ux * ux + uy * uy;
+          if (d2 < 1) {
+            var ww = 1 - d2;
+            raw += ww * ww * pp.w;
+          }
+        }
+        if (raw > 0) {
+          var sat = raw / (1 + raw * 0.34);
+          field[y * evalW + x] = sat;
+          if (sat > maxSat) {
+            maxSat = sat;
+          }
+        }
+      }
+    }
+    var normFactor = kind.peak / Math.max(0.95, maxSat);
+
+    // fbm multiplicative noise: thin holes + internal thickness variation
+    var dens = new Float32Array(total);
+    for (y = 0; y < evalH; y += 1) {
+      for (x = 0; x < evalW; x += 1) {
+        var idx = y * evalW + x;
+        var baseD = field[idx] * normFactor;
+        if (baseD <= 0) {
+          continue;
+        }
+        var nx = x + 0.5;
+        var ny = y + 0.5;
+        var nb = cloudFbm(nx * nfreq + 3.1, ny * nfreq + 7.4, seed + 37);
+        var dval = baseD * (1 + nb * kind.noise);
+        if (dval > 0) {
+          dens[idx] = dval > CLOUD_DENSITY_MAX ? CLOUD_DENSITY_MAX : dval;
+        }
+      }
+    }
+
+    // F) 3x3 gaussian height field -> normals
+    var smoothH = new Float32Array(total);
+    for (y = 0; y < evalH; y += 1) {
+      for (x = 0; x < evalW; x += 1) {
+        var acc = 0;
+        var wSum = 0;
+        for (var dy = -1; dy <= 1; dy += 1) {
+          var yy = y + dy;
+          if (yy < 0 || yy >= evalH) {
+            continue;
+          }
+          for (var dx = -1; dx <= 1; dx += 1) {
+            var xx = x + dx;
+            if (xx < 0 || xx >= evalW) {
+              continue;
+            }
+            var kk = dx === 0 && dy === 0 ? 4 : (dx === 0 || dy === 0 ? 2 : 1);
+            var hh = dens[yy * evalW + xx];
+            acc += (hh > 1.5 ? 1.5 : hh) * kk;
+            wSum += kk;
+          }
+        }
+        smoothH[y * evalW + x] = acc / wSum;
+      }
+    }
+
+    // crop to occupied cells (density >= 0.12) and pack the 128x64 atlas
+    var occMinX = evalW;
+    var occMaxX = -1;
+    var occMinY = evalH;
+    var occMaxY = -1;
+    for (y = 0; y < evalH; y += 1) {
+      for (x = 0; x < evalW; x += 1) {
+        if (dens[y * evalW + x] < 0.12) {
+          continue;
+        }
+        if (x < occMinX) occMinX = x;
+        if (x > occMaxX) occMaxX = x;
+        if (y < occMinY) occMinY = y;
+        if (y > occMaxY) occMaxY = y;
+      }
+    }
+    if (occMaxX < occMinX) {
+      return null;
+    }
+    var W = occMaxX - occMinX + 1;
+    var H = occMaxY - occMinY + 1;
+    if (W > gw) {
+      W = gw;
+    }
+    if (H > gh) {
+      H = gh;
+    }
+    var data = new Uint8Array(gw * gh * 4);
+    for (y = occMinY; y <= occMaxY; y += 1) {
+      for (x = occMinX; x <= occMaxX; x += 1) {
+        var id = y * evalW + x;
+        var d = dens[id];
+        if (d < 0.12) {
+          continue;
+        }
+        var lft = smoothH[y * evalW + Math.max(0, x - 1)];
+        var rgt = smoothH[y * evalW + Math.min(evalW - 1, x + 1)];
+        var dwn = smoothH[Math.max(0, y - 1) * evalW + x];
+        var upp = smoothH[Math.min(evalH - 1, y + 1) * evalW + x];
+        var slx = clamp(-(rgt - lft) * CLOUD_SLOPE, -0.92, 0.92);
+        var sly = clamp(-(upp - dwn) * CLOUD_SLOPE, -0.92, 0.92);
+        var o = ((y - occMinY) * gw + (x - occMinX)) * 4;
+        data[o] = Math.round(clamp(d / CLOUD_DENSITY_MAX, 0, 1) * 255);
+        data[o + 1] = Math.round((slx * 0.5 + 0.5) * 255);
+        data[o + 2] = Math.round((sly * 0.5 + 0.5) * 255);
+        data[o + 3] = 255;
+      }
+    }
+    return { W: W, H: H, data: data };
   }
 
   function compile(gl, type, source) {
@@ -351,9 +747,28 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
+    // Cloud grids A-D: 128x64 RGBA each (units 2..5), blank until a cloud spawns.
+    var cloudTex = [];
+    var cloudBlank = new Uint8Array(CLOUD_TEX_W * CLOUD_TEX_H * 4);
+    for (var ct = 0; ct < CLOUD_MAX; ct += 1) {
+      var ctex = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE2 + ct);
+      gl.bindTexture(gl.TEXTURE_2D, ctex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, CLOUD_TEX_W, CLOUD_TEX_H, 0, gl.RGBA, gl.UNSIGNED_BYTE, cloudBlank);
+      cloudTex.push(ctex);
+    }
+
     gl.useProgram(program);
     gl.uniform1i(gl.getUniformLocation(program, 'u_noise'), 0);
     gl.uniform1i(gl.getUniformLocation(program, 'u_palette'), 1);
+    gl.uniform1i(gl.getUniformLocation(program, 'u_cloudTexA'), 2);
+    gl.uniform1i(gl.getUniformLocation(program, 'u_cloudTexB'), 3);
+    gl.uniform1i(gl.getUniformLocation(program, 'u_cloudTexC'), 4);
+    gl.uniform1i(gl.getUniformLocation(program, 'u_cloudTexD'), 5);
     var uRes = gl.getUniformLocation(program, 'u_res');
     var uTime = gl.getUniformLocation(program, 'u_time');
     var uLevels = gl.getUniformLocation(program, 'u_levels');
@@ -369,8 +784,21 @@
     var uCardShape = gl.getUniformLocation(program, 'u_cardShape');
     var uReach = gl.getUniformLocation(program, 'u_reach');
     var uPass = gl.getUniformLocation(program, 'u_pass');
+    var uCloudA = gl.getUniformLocation(program, 'u_cloudA');
+    var uCloudB = gl.getUniformLocation(program, 'u_cloudB');
+    var uCloudC = gl.getUniformLocation(program, 'u_cloudC');
+    var uCloudD = gl.getUniformLocation(program, 'u_cloudD');
+    var uSunAlt = gl.getUniformLocation(program, 'u_sunAlt');
+    var uShadowLen = gl.getUniformLocation(program, 'u_shadowLen');
+    var uCloudLit = gl.getUniformLocation(program, 'u_cloudLit');
+    var uCloudMid = gl.getUniformLocation(program, 'u_cloudMid');
+    var uCloudShade = gl.getUniformLocation(program, 'u_cloudShade');
+    var uCloudDeep = gl.getUniformLocation(program, 'u_cloudDeep');
 
-    var lightState = { light: [0, 1], pow: 1, shadow: 1, glint: 1 };
+    var white = [1, 1, 1];
+    var black = [0, 0, 0];
+    var lightState = { light: [0, 1], pow: 1, shadow: 1, glint: 1, sunAlt: 1, shadowLen: 0.04, cloud: [white, white, black, black] };
+    var cloudRects = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
     var interact = { ptr: [0, 0, 0], ringA: [0, 0, 9, 0], ringB: [0, 0, 9, 0] };
     // Cards start parked far off-screen until mount() measures the real ones.
     var cards = { a: [9, 9, 0, 0], b: [9, 9, 0, 0], radius: 0.02 };
@@ -386,6 +814,9 @@
         disposed = true;
         gl.deleteTexture(noise);
         gl.deleteTexture(palette);
+        for (var t = 0; t < cloudTex.length; t += 1) {
+          gl.deleteTexture(cloudTex[t]);
+        }
         gl.deleteBuffer(buffer);
         gl.deleteProgram(program);
       },
@@ -415,6 +846,17 @@
       setReach: function (pressed, over) {
         reach = [pressed, over];
       },
+      setCloudData: function (slot, data) {
+        if (disposed || slot < 0 || slot >= cloudTex.length || !data) {
+          return;
+        }
+        gl.activeTexture(gl.TEXTURE2 + slot);
+        gl.bindTexture(gl.TEXTURE_2D, cloudTex[slot]);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CLOUD_TEX_W, CLOUD_TEX_H, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      },
+      setCloudRects: function (rects) {
+        cloudRects = rects;
+      },
       draw: function (columns, rows, time) {
         if (disposed) {
           return;
@@ -435,6 +877,17 @@
         gl.uniform2f(uCardShape, cards.radius, 0);
         gl.uniform2f(uReach, reach[0], reach[1]);
         gl.uniform1f(uPass, pass);
+        gl.uniform4f(uCloudA, cloudRects[0][0], cloudRects[0][1], cloudRects[0][2], cloudRects[0][3]);
+        gl.uniform4f(uCloudB, cloudRects[1][0], cloudRects[1][1], cloudRects[1][2], cloudRects[1][3]);
+        gl.uniform4f(uCloudC, cloudRects[2][0], cloudRects[2][1], cloudRects[2][2], cloudRects[2][3]);
+        gl.uniform4f(uCloudD, cloudRects[3][0], cloudRects[3][1], cloudRects[3][2], cloudRects[3][3]);
+        gl.uniform1f(uSunAlt, lightState.sunAlt);
+        gl.uniform1f(uShadowLen, lightState.shadowLen);
+        var cl = lightState.cloud || [white, white, black, black];
+        gl.uniform3f(uCloudLit, cl[0][0], cl[0][1], cl[0][2]);
+        gl.uniform3f(uCloudMid, cl[1][0], cl[1][1], cl[1][2]);
+        gl.uniform3f(uCloudShade, cl[2][0], cl[2][1], cl[2][2]);
+        gl.uniform3f(uCloudDeep, cl[3][0], cl[3][1], cl[3][2]);
         gl.enableVertexAttribArray(aPos);
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
         gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
@@ -495,6 +948,257 @@
     var degraded = false;
     var lastFrameAt = 0;
     var drawCount = 0;
+
+    // Pixel clouds: 3-4 drift across the screen at all times. Each active cloud
+    // owns one grid texture slot; when one leaves on the right a fresh one
+    // enters from the left after a short beat, so they stay spread out.
+    var cloudSlots = [null, null, null, null];
+    var cloudPending = [];
+    var cloudTarget = 0;
+    var cloudSeeded = false;
+    var cloudPinned = false;
+    var cloudLastKind = -1;
+    var cloudStatic = false;
+    var cloudSimCols = 0;
+    var cloudSimRows = 0;
+    var cloudSeed = 0x2f6e2b1;
+
+    function uploadCloud(slot) {
+      var c = cloudSlots[slot];
+      if (!c) {
+        return;
+      }
+      if (renderer) {
+        renderer.setCloudData(slot, c.data);
+      }
+      if (rendererFront) {
+        rendererFront.setCloudData(slot, c.data);
+      }
+    }
+
+    function uploadAllClouds() {
+      for (var i = 0; i < CLOUD_MAX; i += 1) {
+        uploadCloud(i);
+      }
+    }
+
+    function pickCloudKind(avoid) {
+      for (var attempt = 0; attempt < 4; attempt += 1) {
+        var r = Math.random();
+        var k = r < CLOUD_KINDS[0].weight ? 0 : (r < CLOUD_KINDS[0].weight + CLOUD_KINDS[1].weight ? 1 : 2);
+        if (k !== avoid) {
+          return k;
+        }
+      }
+      return (avoid + 1) % 3;
+    }
+
+    function pickCloudY(h) {
+      // Anywhere from just above the bottom edge to just below the top, with
+      // 65% of spawns falling in the upper half of the screen.
+      var fy = Math.random() < 0.65 ? 0.5 + Math.random() * 0.5 : Math.random() * 0.5;
+      var lo = h * 0.5 + 1;
+      var hi = Math.max(lo, rows - h * 0.5 - 1);
+      return lo + fy * (hi - lo);
+    }
+
+    function spawnCloud(kind, startVisible, seed, xAt, yAt) {
+      var slot = -1;
+      for (var i = 0; i < CLOUD_MAX; i += 1) {
+        if (!cloudSlots[i]) {
+          slot = i;
+          break;
+        }
+      }
+      if (slot < 0 || !rows) {
+        return false;
+      }
+      cloudSeed = (Math.imul(cloudSeed, 1664525) + 1013904223 + Math.floor(Math.random() * 0xffff)) | 0;
+      var grid = generateCloud(kind, rows, columns, (seed === undefined ? cloudSeed : seed) & 0x7fffffff);
+      if (!grid) {
+        return false;
+      }
+      var def = CLOUD_KINDS[kind];
+      var baseY = yAt === undefined ? pickCloudY(grid.H) : yAt;
+      var c = {
+        kind: kind,
+        W: grid.W,
+        H: grid.H,
+        data: grid.data,
+        x: xAt === undefined ? (startVisible ? grid.W * 0.62 : -grid.W * 0.5 - 2) : xAt,
+        baseY: baseY,
+        y: baseY,
+        vx: rows * mix(def.speed[0], def.speed[1], Math.random()),
+        vy: rows * (0.0025 + Math.random() * 0.004), // always drifts upward
+        bobAmp: rows * (0.0015 + Math.random() * 0.0025),
+        bobFreq: 0.5 + Math.random() * 0.5,
+        bobPhase: Math.random() * Math.PI * 2,
+        age: 0
+      };
+      cloudLastKind = kind;
+      cloudSlots[slot] = c;
+      uploadCloud(slot);
+      return true;
+    }
+
+    function seedClouds() {
+      // Spread the initial population across the width so they never arrive as
+      // a clump; afterwards each one is replaced when it leaves on the right.
+      if (!rows || !columns) {
+        return;
+      }
+      cloudSeeded = true;
+      cloudTarget = Math.random() < 0.5 ? 3 : 4;
+      for (var i = 0; i < cloudTarget; i += 1) {
+        var kind = pickCloudKind(cloudLastKind);
+        var fx = cloudTarget === 4 ? (0.10 + i * 0.265) : (0.14 + i * 0.36);
+        fx = clamp(fx + (Math.random() - 0.5) * 0.07, 0.06, 0.94);
+        spawnCloud(kind, false, undefined, columns * fx);
+      }
+    }
+
+    function stepClouds(dt) {
+      if (reduced) {
+        return;
+      }
+      if (!cloudPinned && !cloudSeeded) {
+        seedClouds();
+      }
+      for (var i = 0; i < CLOUD_MAX; i += 1) {
+        var c = cloudSlots[i];
+        if (!c) {
+          continue;
+        }
+        c.age += dt;
+        c.x += c.vx * dt;
+        c.baseY += c.vy * dt;
+        c.y = c.baseY + Math.sin(c.age * c.bobFreq + c.bobPhase) * c.bobAmp;
+        if (c.x - c.W * 0.5 > columns + 2 || c.y - c.H * 0.5 > rows + 2) {
+          cloudSlots[i] = null;
+          if (!cloudPinned) {
+            cloudPending.push({ kind: pickCloudKind(cloudLastKind), timer: 0.3 + Math.random() * 1.2 });
+          }
+        }
+      }
+      if (cloudPinned) {
+        return;
+      }
+      for (var p = 0; p < cloudPending.length; p += 1) {
+        cloudPending[p].timer -= dt;
+        if (cloudPending[p].timer <= 0) {
+          if (spawnCloud(cloudPending[p].kind, false)) {
+            cloudPending.splice(p, 1);
+            p -= 1;
+          } else {
+            cloudPending[p].timer = 0.4;
+          }
+        }
+      }
+      var live = 0;
+      for (var q = 0; q < CLOUD_MAX; q += 1) {
+        if (cloudSlots[q]) {
+          live += 1;
+        }
+      }
+      if (live + cloudPending.length < cloudTarget) {
+        cloudPending.push({ kind: pickCloudKind(cloudLastKind), timer: 0.3 + Math.random() * 0.9 });
+      }
+    }
+
+    function syncCloudRects() {
+      var rects = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+      for (var i = 0; i < CLOUD_MAX; i += 1) {
+        var c = cloudSlots[i];
+        if (c) {
+          rects[i] = [Math.round(c.x - c.W * 0.5), Math.round(c.y - c.H * 0.5), c.W, c.H];
+        }
+      }
+      if (renderer) {
+        renderer.setCloudRects(rects);
+      }
+      if (rendererFront) {
+        rendererFront.setCloudRects(rects);
+      }
+    }
+
+    function rescaleClouds(nextCols, nextRows) {
+      if (cloudSimCols > 0 && cloudSimRows > 0 && (cloudSimCols !== nextCols || cloudSimRows !== nextRows)) {
+        var kx = nextCols / cloudSimCols;
+        var ky = nextRows / cloudSimRows;
+        for (var i = 0; i < CLOUD_MAX; i += 1) {
+          var c = cloudSlots[i];
+          if (!c) {
+            continue;
+          }
+          c.x *= kx;
+          c.baseY *= ky;
+          c.y = c.baseY + Math.sin(c.age * c.bobFreq + c.bobPhase) * c.bobAmp;
+          c.vx *= ky;
+          c.vy *= ky;
+          c.bobAmp *= ky;
+        }
+      }
+      cloudSimCols = nextCols;
+      cloudSimRows = nextRows;
+    }
+
+    function setupStaticClouds() {
+      // prefers-reduced-motion: a deterministic thin + thick pair, no drift.
+      cloudStatic = true;
+      cloudPinned = false;
+      for (var s = 0; s < CLOUD_MAX; s += 1) {
+        cloudSlots[s] = null;
+      }
+      if (!rows || !columns) {
+        return;
+      }
+      // Landscape has free margins beside the cards; portrait (stacked cards)
+      // puts the pair in the open band above them instead.
+      var wide = columns > rows * 1.15;
+      var plan = wide
+        ? [
+            { kind: 0, seed: 0x51ed270b, fx: 0.105, fy: 0.60 },
+            { kind: 2, seed: 0x9c0ffee1, fx: 0.895, fy: 0.64 }
+          ]
+        : [
+            { kind: 0, seed: 0x51ed270b, fx: 0.24, fy: 0.88 },
+            { kind: 2, seed: 0x9c0ffee1, fx: 0.74, fy: 0.80 }
+          ];
+      for (var i = 0; i < plan.length; i += 1) {
+        var p = plan[i];
+        var grid = generateCloud(p.kind, rows, columns, p.seed);
+        if (!grid) {
+          cloudSlots[i] = null;
+          continue;
+        }
+        cloudSlots[i] = {
+          kind: p.kind,
+          W: grid.W,
+          H: grid.H,
+          data: grid.data,
+          x: columns * p.fx,
+          baseY: rows * p.fy,
+          y: rows * p.fy,
+          vx: 0,
+          vy: 0,
+          bobAmp: 0,
+          bobFreq: 0,
+          bobPhase: 0,
+          age: 0
+        };
+        uploadCloud(i);
+      }
+    }
+
+    function clearClouds() {
+      for (var i = 0; i < CLOUD_MAX; i += 1) {
+        cloudSlots[i] = null;
+      }
+      cloudPending.length = 0;
+      cloudSeeded = false;
+      cloudPinned = false;
+      cloudStatic = false;
+    }
 
     function currentHour() {
       return manualHour === null ? localHour() : manualHour;
@@ -571,6 +1275,7 @@
       if (!renderer || columns === 0 || rows === 0) {
         return;
       }
+      syncCloudRects();
       renderer.draw(columns, rows, time);
       if (rendererFront) {
         rendererFront.draw(columns, rows, time);
@@ -593,6 +1298,7 @@
       var height = Number.parseFloat(style.height) || host.offsetHeight;
       columns = Math.max(1, Math.ceil(width / snapped));
       rows = Math.max(1, Math.ceil(height / snapped));
+      rescaleClouds(columns, rows);
       canvas.width = columns;
       canvas.height = rows;
       canvas.style.width = columns * snapped + 'px';
@@ -624,6 +1330,8 @@
       if (renderer) {
         applyLighting(currentHour(), true);
       }
+      // context loss / rebuild loses textures: re-upload active cloud grids
+      uploadAllClouds();
     }
 
     function stop() {
@@ -719,6 +1427,7 @@
         lastDraw = now;
         var changed = applyLighting(currentHour(), false);
         stepInteraction(delta);
+        stepClouds(delta);
         // cards mount after the meadow and resize with CSS; re-measure now and then
         drawCount += 1;
         if (drawCount % 20 === 0) {
@@ -759,8 +1468,15 @@
         time = 3.4;
         applyLighting(currentHour(), true);
         collectCards();
+        if (!cloudStatic) {
+          setupStaticClouds();
+        }
         draw();
         return;
+      }
+      if (cloudStatic) {
+        clearClouds();
+        cloudLastKind = -1;
       }
       if (visible && onScreen) {
         start();
@@ -814,6 +1530,11 @@
         rendererFront.setPass(1);
         applyLighting(currentHour(), true);
         collectCards();
+        for (var i = 0; i < CLOUD_MAX; i += 1) {
+          if (cloudSlots[i]) {
+            rendererFront.setCloudData(i, cloudSlots[i].data);
+          }
+        }
       }
     }
 
@@ -965,7 +1686,66 @@
         applyLighting(currentHour(), true);
         draw();
       },
+      // Previews/testing: pin up to four clouds at canvas fractions (fx, fy from
+      // the bottom-left). Pass null to clear them and resume drifting waves.
+      placeClouds: function (specs) {
+        if (!renderer || !rows) {
+          return false;
+        }
+        if (!specs) {
+          if (reduced) {
+            setupStaticClouds();
+          } else {
+            clearClouds();
+          }
+          draw();
+          return true;
+        }
+        clearClouds();
+        cloudPinned = true;
+        for (var j = 0; j < specs.length && j < CLOUD_MAX; j += 1) {
+          var sp = specs[j];
+          var seed = sp.seed === undefined ? Math.floor(Math.random() * 0x7fffffff) : sp.seed;
+          var grid = generateCloud(sp.kind, rows, columns, seed);
+          if (!grid) {
+            continue;
+          }
+          cloudSlots[j] = {
+            kind: sp.kind,
+            W: grid.W,
+            H: grid.H,
+            data: grid.data,
+            x: columns * sp.fx,
+            baseY: rows * sp.fy,
+            y: rows * sp.fy,
+            vx: rows * (sp.vx === undefined ? 0.03 : sp.vx),
+            vy: 0,
+            bobAmp: rows * 0.002,
+            bobFreq: 0.6,
+            bobPhase: 0,
+            age: 0
+          };
+          uploadCloud(j);
+        }
+        draw();
+        return true;
+      },
+      // Force a fresh spread of 3-4 clouds now (previews / testing).
+      spawnWave: function () {
+        if (reduced || !renderer) {
+          return false;
+        }
+        clearClouds();
+        seedClouds();
+        draw();
+        return true;
+      },
       getState: function () {
+        var clouds = [];
+        for (var i = 0; i < CLOUD_MAX; i += 1) {
+          var c = cloudSlots[i];
+          clouds.push(c ? { kind: c.kind, x: Math.round(c.x), y: Math.round(c.y), W: c.W, H: c.H, vx: Math.round(c.vx * 100) / 100 } : null);
+        }
         return {
           hour: currentHour(),
           manual: manualHour !== null,
@@ -973,7 +1753,10 @@
           rows: rows,
           cell: cell,
           degraded: degraded,
-          reduced: reduced
+          reduced: reduced,
+          staticClouds: cloudStatic,
+          target: cloudTarget,
+          clouds: clouds
         };
       }
     };
